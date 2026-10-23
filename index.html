@@ -96,41 +96,6 @@
     .dashboard-empty { text-align: center; padding: 60px 20px; color: var(--text-muted); }
     .dashboard-empty .big-icon { font-size: 3em; margin-bottom: 10px; }
 
-    /* Custom Doughnut / Pie Center Badge */
-    /* --- Doughnut chart + total badge --- */
-    .pie-wrap-container {
-        position: relative;
-        height: 280px;
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .pie-wrap-container canvas {
-        display: block;
-        width: 100% !important;
-        height: 100% !important;
-    }
-    /* Badge total digambar oleh plugin Chart.js berdasarkan chartArea,
-       sehingga selalu tepat di tengah lubang doughnut meskipun legend berada di bawah. */
-    .pie-center-badge {
-        display: none !important;
-    }
-    .pie-center-badge span.total-num {
-        font-size: 1.08rem;
-        font-weight: 800;
-        color: var(--navy-900);
-        line-height: 1.05;
-        white-space: nowrap;
-    }
-    .pie-center-badge span.total-lbl {
-        font-size: 0.58rem;
-        text-transform: uppercase;
-        color: var(--text-muted);
-        margin-top: 3px;
-        line-height: 1;
-    }
-
     /* --- Dropdown Pencarian --- */
     .dropdown { border: 1px solid var(--border); max-height: 180px; overflow-y: auto; position: absolute; background: #fff; z-index: 10; width: 420px; border-radius: 6px; box-shadow: 0 4px 12px rgba(16,24,40,0.12); }
     .dropdown div { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f0f2f5; font-size: 0.9em; }
@@ -151,14 +116,15 @@
     th, td { padding: 7px 8px; vertical-align: middle; }
     th { background: var(--navy-800); color: #fff; text-align: center !important; font-weight: 600; }
     td { text-align: center; }
+    /* Header kolom Total berlatar terang: gunakan teks gelap agar kontras */
+    th.row-total, th.grand-total { color: #1b2733; }
     #rekapTable table td:nth-child(2),
     #rekapGolonganTable table td:nth-child(1),
     .jabatan-name { text-align: center; }
 
     /* --- Warna Baris Rekapitulasi --- */
-    .row-total { background: #eaf3e8; color: #123d6e; font-weight: bold; }
-    .grand-total { background: #fbe9c6; color: #4a3300; font-weight: bold; }
-    th.row-total, th.grand-total { background: var(--navy-900) !important; color: #ffffff !important; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+    .row-total { background: #eaf3e8; font-weight: bold; }
+    .grand-total { background: #fbe9c6; font-weight: bold; }
     .total-row { background: var(--navy-900) !important; color: white; font-size: 1.05em; font-weight: bold; }
 
     /* --- Mode & Pengaturan Kolom --- */
@@ -179,6 +145,9 @@
     details ul { margin: 10px 0 0 20px; padding-left: 20px; list-style-type: decimal; font-size: 0.9em; text-align: left; }
     .satker-subheader { margin: 12px 0 0 20px; padding: 3px 10px; background: #eef4fb; color: var(--navy-700); font-weight: bold; font-size: 0.85em; border-left: 3px solid var(--navy-700); border-radius: 3px; text-align: left; }
     .satker-subheader:first-of-type { margin-top: 8px; }
+    details li { margin-bottom: 6px; }
+    .mk-detail { font-size: 0.88em; color: var(--text-muted); }
+    .mk-longest { font-weight: 500; font-size: 0.82em; color: var(--text-muted); }
     .filter-container { background: #eef6f0; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; border: 1px solid #d3e8d8; }
 
     /* --- Tombol Download --- */
@@ -222,6 +191,7 @@
             <button class="nav-item" data-nav="menu4" onclick="showSection('menu4')"><span class="icon">🎓</span> Pendidikan</button>
             <button class="nav-item" data-nav="menu6" onclick="showSection('menu6')"><span class="icon">⚠️</span> Eselon Kosong</button>
             <button class="nav-item" data-nav="menu5" onclick="showSection('menu5')"><span class="icon">⚠️</span> Jabatan Kosong</button>
+            <button class="nav-item" data-nav="menu7" onclick="showSection('menu7')"><span class="icon">⏳</span> Masa Kerja</button>
 
             <div class="nav-group-label">Pengaturan</div>
             <button class="nav-item" data-nav="sumberdata" onclick="showSection('sumberdata')"><span class="icon">⚙️</span> Sumber Data</button>
@@ -259,45 +229,24 @@
                     <div class="kpi-grid" id="kpiGrid"></div>
                     <div class="chart-grid">
                         <div class="chart-card" style="grid-column: 1 / -1;">
-                            <h4 id="titleChartJK">👥 Komposisi Jenis Kelamin — Keseluruhan, Jaksa, TU</h4>
+                            <h4 id="titleJK">👥 Komposisi Jenis Kelamin</h4>
                             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
-                                <div>
-                                    <p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px;">Keseluruhan</p>
-                                    <div class="pie-wrap-container">
-                                        <div class="pie-center-badge"><span class="total-num" id="totalBadge_keseluruhan">0</span><span class="total-lbl">Total</span></div>
-                                        <canvas id="chartJK_keseluruhan"></canvas>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px;">Jaksa</p>
-                                    <div class="pie-wrap-container">
-                                        <div class="pie-center-badge"><span class="total-num" id="totalBadge_jaksa">0</span><span class="total-lbl">Total</span></div>
-                                        <canvas id="chartJK_jaksa"></canvas>
-                                    </div>
-                                </div>
-                                <div>
-                                    <p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px;">TU</p>
-                                    <div class="pie-wrap-container">
-                                        <div class="pie-center-badge"><span class="total-num" id="totalBadge_tu">0</span><span class="total-lbl">Total</span></div>
-                                        <canvas id="chartJK_tu"></canvas>
-                                    </div>
-                                </div>
+                                <div><p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px; padding-bottom:4px; border-bottom:4px solid #0a2540;">Keseluruhan</p><div class="chart-wrap" style="height:240px;"><canvas id="chartJK_keseluruhan"></canvas></div></div>
+                                <div><p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px; padding-bottom:4px; border-bottom:4px solid #e08a00;">Jaksa</p><div class="chart-wrap" style="height:240px;"><canvas id="chartJK_jaksa"></canvas></div></div>
+                                <div><p style="text-align:center; font-weight:600; color:var(--navy-800); margin:0 0 8px; padding-bottom:4px; border-bottom:4px solid #1e8e5a;">TU</p><div class="chart-wrap" style="height:240px;"><canvas id="chartJK_tu"></canvas></div></div>
                             </div>
                         </div>
-
                         <div class="chart-card" style="grid-column: 1 / -1;">
-                            <h4 id="titleChartGol">🎖️ Distribusi Golongan — Keseluruhan, Jaksa, TU</h4>
-                            <div class="chart-wrap" style="height:420px;"><canvas id="chartGol_combined"></canvas></div>
+                            <h4 id="titleGol">🎖️ Distribusi Golongan</h4>
+                            <div class="chart-wrap" style="height:360px;"><canvas id="chartGol"></canvas></div>
                         </div>
-
-                        <div class="chart-card">
-                            <h4 id="titleChartPend">🎓 Jenjang Pendidikan</h4>
-                            <div class="chart-wrap" style="height:320px;"><canvas id="chartPendidikan"></canvas></div>
-                        </div>
-
                         <div class="chart-card" style="grid-column: 1 / -1;">
-                            <h4 id="titleChartSatker">🏢 Jumlah Pegawai</h4>
-                            <div class="chart-wrap" id="wrapChartSatker" style="height:520px; overflow-y:auto;"><canvas id="chartSatker"></canvas></div>
+                            <h4 id="titlePend">🎓 Jenjang Pendidikan</h4>
+                            <div class="chart-wrap" style="height:300px;"><canvas id="chartPendidikan"></canvas></div>
+                        </div>
+                        <div class="chart-card" style="grid-column: 1 / -1;">
+                            <h4 id="titleSatker">🏢 Jumlah Pegawai</h4>
+                            <div class="chart-wrap" id="chartSatkerWrap" style="height:700px;"><canvas id="chartSatker"></canvas></div>
                         </div>
                     </div>
                 </div>
@@ -322,7 +271,7 @@
 
                 <div class="container mode-section" id="listMode">
                     <div class="collapse-header" onclick="toggleCollapse('listSettings')">Pengaturan Kolom Daftar ▼</div>
-                    <div class="collapse-content" id="listSettings"><div id="listOrder" class="draggable-list"></div></div>
+                    <div class="collapse-content" id="listSettings"><div class="tmt-note info-box" style="font-size:0.82em;"></div><div id="listOrder" class="draggable-list"></div></div>
                     <div id="listView"></div>
                     <div class="download-buttons">
                         <button class="btn-word" onclick="downloadWordFromTables('#listExportTable', 'Daftar_Pegawai_Mode_Daftar', 'Daftar Pegawai')">⬇ Word</button>
@@ -335,6 +284,7 @@
                 <div class="container mode-section" id="tableMode">
                     <div class="collapse-header" onclick="toggleCollapse('tableSettings')">Pengaturan Kolom Tabel ▼</div>
                     <div class="collapse-content" id="tableSettings">
+                        <div class="tmt-note info-box" style="font-size:0.82em;"></div>
                         <label>Jumlah Kolom: <input type="number" id="tableColumns" value="2" min="1" max="6" onchange="generateTableSelectors()"></label>
                         <div id="tableSelectors" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;"></div>
                     </div>
@@ -438,6 +388,27 @@
                 </div>
             </section>
 
+            <section id="menu7" class="view-section">
+                <div class="container">
+                    <h3>Rekapitulasi Masa Kerja (Lama Menjabat)</h3>
+                    <div class="info-box">
+                        ℹ️ Tampilan sama seperti Rekap Jabatan &amp; Eselon (per Eselon / jabatan, klik untuk membuka daftar nama). Di dalam tiap daftar, pegawai diurutkan dari <b>lama menjabat paling lama</b> (paling atas) berdasarkan kolom "Lama Menjabat (TMT)", lengkap dengan Jabatan dan Gol/Pangkat.
+                    </div>
+                    <div class="filter-container">
+                        <strong>🔍 Filter Berdasarkan Satker:</strong>
+                        <select id="masaKerjaSatkerDropdown" onchange="generateRekapMasaKerja()" style="max-width: 400px;">
+                            <option value="ALL">-- SEMUA SATKER (GABUNGAN) --</option>
+                        </select>
+                    </div>
+                    <div id="rekapMasaKerjaArea" style="overflow-x:auto;"></div>
+                    <div class="download-buttons">
+                        <button class="btn-word" onclick="downloadWordFromTables('#rekapMasaKerjaArea table', 'Rekap_Masa_Kerja', 'Rekapitulasi Masa Kerja')">⬇ Word</button>
+                        <button class="btn-excel" onclick="downloadExcelFromTables('#rekapMasaKerjaArea table', 'Rekap_Masa_Kerja')">⬇ Excel</button>
+                        <button class="btn-pdf" onclick="downloadPDFFromTables('#rekapMasaKerjaArea table', 'Rekap_Masa_Kerja', 'Rekapitulasi Masa Kerja')">⬇ PDF</button>
+                    </div>
+                </div>
+            </section>
+
             <!-- ============ SUMBER DATA ============ -->
             <section id="sumberdata" class="view-section">
                 <div class="container">
@@ -449,9 +420,10 @@
                 <div class="container">
                     <h3>🔗 Sumber Data Otomatis (Google Sheets)</h3>
                     <div class="info-box">
-                        ✅ Aplikasi ini sudah terhubung ke Google Sheets data pegawai Kejaksaan Tinggi Aceh secara bawaan (lewat Apps Script). Data otomatis termuat setiap aplikasi dibuka, lengkap dengan <b>waktu edit asli spreadsheet</b> — tanpa perlu setting apapun.<br><br>
-                        <b>Untuk admin: cara memperbarui data</b> — edit langsung isi Google Sheets tersebut (tambah/ubah baris, dsb). Semua orang yang membuka aplikasi ini akan otomatis melihat data terbaru beserta waktu editnya.<br><br>
-                        <b>Ingin memakai sumber data lain (khusus perangkat ini saja)?</b> Tempel link Google Sheets biasa ATAU link Web App Apps Script lain di kolom di bawah, lalu klik Simpan & Muat. Link Apps Script akan menampilkan waktu edit asli; link Google Sheets biasa tidak. Klik "Hapus Link" untuk kembali ke sumber data bawaan.
+                        ✅ Aplikasi ini sudah terhubung ke Google Sheets data pegawai Kejaksaan Tinggi Aceh secara bawaan.
+                        Data otomatis termuat setiap aplikasi dibuka, tanpa perlu setting apapun.<br><br>
+                        <b>Untuk admin: cara memperbarui data</b> — buka Google Sheets tersebut, lalu <b>File → Import → Replace current sheet</b> dengan file Excel terbaru. Semua orang yang membuka aplikasi ini akan otomatis melihat data terbaru.<br><br>
+                        <b>Ingin memakai sumber data lain (khusus perangkat ini saja)?</b> Tempel link Google Sheets lain di kolom di bawah (pastikan sudah di-share "Anyone with the link"), lalu klik Simpan & Muat. Klik "Hapus Link" untuk kembali ke sumber data bawaan.
                     </div>
                     <label>Link Google Sheets: </label><br>
                     <input type="text" id="gsheetUrlInput" placeholder="Tempel link Google Sheets di sini..." style="width:100%; max-width:460px; padding:8px; margin:8px 0;"><br>
@@ -474,13 +446,12 @@ let allHeaders = [];
 let satkerList = [];
 let lastProcessDate = "";
 
-// Sumber data bawaan: Web App Apps Script (bukan link CSV biasa) sehingga data
-// pegawai dan waktu edit ASLI spreadsheet diambil dalam satu kali eksekusi script,
-// otomatis selalu sinkron satu sama lain (sama seperti pada Pencarian_Pegawai_V5).
-const DEFAULT_GSHEET_URL = "https://script.google.com/macros/s/AKfycbzPi27WiEH2pkDDsUNf3v8rS9vkoX577T9ePR5lqFvrjfM1-aaV8CRL75Yh6JfNBXbp6g/exec";
-let sheetLastUpdated = "";
+// Link Google Sheets bawaan aplikasi (data pegawai Kejaksaan Tinggi Aceh).
+// Semua orang yang membuka aplikasi ini otomatis memuat data dari sini,
+// kecuali mereka mengganti link-nya sendiri lewat panel "Sumber Data Otomatis" di browsernya masing-masing.
+const DEFAULT_GSHEET_URL = "https://docs.google.com/spreadsheets/d/1W0Q5ciBSGLmVgEwqwI-wLyr5zb3a9jeqW2pN5qqTV8Y/edit?usp=drive_link";
 
-
+// --- Parsing NIP/NRP ---
 function parseNipNrp(raw) {
     let clean = (raw || "").toString().replace(/'/g, '').replace(/\s/g, '').trim();
     let parts = clean.split('/');
@@ -489,10 +460,11 @@ function parseNipNrp(raw) {
     return { nip, nrp };
 }
 
+// --- Jenis Kelamin ---
 function parseData(p) {
     let nip = (p.NIP || "").toString().trim();
     if (!nip || nip.length < 15) {
-        return { jk: "L" };
+        return { jk: "L" }; // default aman jika NIP bermasalah
     }
     let jkChar = nip.charAt(14);
     let jk = (jkChar === "2" || jkChar === "4") ? "P" : "L";
@@ -513,6 +485,8 @@ function findKey(keys) {
     return allHeaders.find(h => keys.some(k => h.toLowerCase().includes(k.toLowerCase()))) || keys[0];
 }
 
+// === UI & MENU ===
+// === NAVIGASI SIDEBAR ===
 const SECTION_TITLES = {
     dashboard: ["Dashboard", "Ringkasan data kepegawaian"],
     pencarian: ["Pencarian & Daftar Pegawai", "Cari, pilih, dan susun daftar pegawai"],
@@ -522,6 +496,7 @@ const SECTION_TITLES = {
     menu4: ["Rekap Pendidikan", "Jenjang pendidikan per satuan kerja"],
     menu6: ["Rekap Eselon Kosong", "Jabatan terisi & kosong per tingkat eselon"],
     menu5: ["Rekap Jabatan Kosong", "Jabatan struktural yang belum terisi"],
+    menu7: ["Rekap Masa Kerja", "Lama menjabat, dari yang paling lama"],
     sumberdata: ["Sumber Data", "Upload Excel manual atau Google Sheets otomatis"]
 };
 
@@ -545,6 +520,7 @@ function showSection(id) {
     if (id === 'menu4') generateRekapPendidikan();
     if (id === 'menu6') generateRekapEselonKosong();
     if (id === 'menu5') generateRekapJabatanKosong();
+    if (id === 'menu7') generateRekapMasaKerja();
 
     document.getElementById('sidebar').classList.remove('open');
 }
@@ -562,21 +538,24 @@ function showMode(m) {
 
 function refreshView() { renderList(); renderTable(); }
 
+// === SEARCH & ADD ===
 document.getElementById('searchInput').oninput = function() {
     let val = this.value.toLowerCase();
     let drop = document.getElementById('dropdown');
     drop.innerHTML = '';
     if(!val) return;
 
+    // Menentukan key (header) untuk Nama dan Jabatan secara dinamis
     let hNama = findKey(['Nama']);
     let hJabatan = findKey(['Jabatan']);
 
     pegawai.filter(p => 
-        (p[hNama] && p[hNama].toString().toLowerCase().includes(val)) ||
-        (p.NIP && p.NIP.toLowerCase().includes(val)) ||
-        (p[hJabatan] && p[hJabatan].toString().toLowerCase().includes(val))
+        (p[hNama] && p[hNama].toString().toLowerCase().includes(val)) || // Cari Nama
+        (p.NIP && p.NIP.toLowerCase().includes(val)) ||                  // Cari NIP
+        (p[hJabatan] && p[hJabatan].toString().toLowerCase().includes(val)) // Cari Jabatan
     ).slice(0, 10).forEach(p => {
         let div = document.createElement('div');
+        // Menampilkan info lebih lengkap di dropdown (Nama | NIP | Jabatan)
         div.textContent = `${p[hNama]} | NIP. ${p.NIP} | ${p[hJabatan] || ''}`;
         div.onclick = () => {
             document.getElementById('searchInput').value = p[hNama];
@@ -596,12 +575,14 @@ function addSelectedPegawai() {
     document.getElementById('searchInput').value = '';
 }
 
+// === RENDER DAFTAR & TABEL ===
 function renderList() {
     let order = Array.from(document.querySelectorAll('#listOrder .draggable-item'))
         .filter(i => i.querySelector('input').checked).map(i => i.dataset.header);
     let view = document.getElementById('listView'); view.innerHTML = '';
     let bold = document.getElementById('boldNamaToggle').checked;
 
+    // Tabel tersembunyi untuk keperluan download (Word/Excel/PDF)
     let expHead = document.getElementById('listExportHeader');
     let expBody = document.getElementById('listExportBody');
     expHead.innerHTML = '<th>No</th>' + order.map(h => `<th>${h}</th>`).join('');
@@ -683,6 +664,8 @@ function generateRekapJK() {
     document.getElementById("rekapTable").innerHTML = html;
 }
 
+// === REKAP GOLONGAN ===
+// Daftar golongan yang berlaku untuk Jaksa vs Tata Usaha (dipakai Rekap Golongan & Dashboard)
 const GOLONGAN_JAKSA_LIST = ["IV/d", "IV/c", "IV/b", "IV/a", "III/d", "III/c", "III/b", "III/a"];
 const GOLONGAN_TU_LIST = ["IV/b", "IV/a", "III/d", "III/c", "III/b", "III/a", "II/d", "II/c", "II/b", "II/a", "I/d"];
 
@@ -691,6 +674,7 @@ function generateRekapGol() {
     let hSat = findKey(['Satker']);
     let data = {};
     
+    // Penambahan IV/d pada Jaksa
     const gJaksa = GOLONGAN_JAKSA_LIST;
     const gTU = GOLONGAN_TU_LIST;
     
@@ -711,6 +695,8 @@ function generateRekapGol() {
     });
 
     let html = `<table><tr><th rowspan="2">Satuan Kerja</th><th colspan="${gJaksa.length}">JAKSA</th><th rowspan="2" class="row-total">Total Jaksa</th><th colspan="${gTU.length}">TU</th><th rowspan="2" class="row-total">Total TU</th><th rowspan="2" class="grand-total">Total</th></tr><tr>`;
+    
+    // Header Kolom Golongan
     html += gJaksa.map(g => `<th>${g}</th>`).join('') + gTU.map(g => `<th>${g}</th>`).join('') + `</tr>`;
 
     let sumJ = Array(gJaksa.length).fill(0), sumT = Array(gTU.length).fill(0), grandJ = 0, grandT = 0;
@@ -719,14 +705,17 @@ function generateRekapGol() {
         let r = data[s];
         html += `<tr><td style="text-align:left">${s}</td>`;
         
+        // Isi Data Jaksa (Termasuk IV/d)
         gJaksa.forEach((g, idx) => { 
-            let c = r.jaksa[g]||0; 
-            html += `<td>${c||'-'}</td>`; 
-            sumJ[idx]+=c; 
-        });
+    let c = r.jaksa[g]||0; 
+    // Pastikan TIDAK ADA style="text-align:left" di tag <td> berikut:
+    html += `<td>${c||'-'}</td>`; 
+    sumJ[idx]+=c; 
+});
         
         html += `<td class="row-total">${r.tJ}</td>`;
         
+        // Isi Data TU
         gTU.forEach((g, idx) => { 
             let c = r.tu[g]||0; 
             html += `<td>${c||'-'}</td>`; 
@@ -737,6 +726,7 @@ function generateRekapGol() {
         grandJ += r.tJ; grandT += r.tT;
     }
     
+    // Baris Total Bawah
     html += `<tr class="grand-total"><td>TOTAL</td>`;
     html += sumJ.map(v => `<td>${v}</td>`).join('') + `<td class="row-total">${grandJ}</td>`;
     html += sumT.map(v => `<td>${v}</td>`).join('') + `<td class="row-total">${grandT}</td><td>${grandJ + grandT}</td></tr></table>`;
@@ -744,20 +734,39 @@ function generateRekapGol() {
     document.getElementById("rekapGolonganTable").innerHTML = html;
 }
 
+// === REKAP PENDIDIKAN ===
+// Urutan prioritas jenjang (semakin besar = semakin tinggi)
 const pendidikanRank = { S3: 5, S2: 4, D3: 3, S1: 2, SLTA: 1 };
 const pendidikanOrder = ["S3", "S2", "S1", "D3", "SLTA"];
 
+// Menentukan jenjang pendidikan dari SATU token gelar yang sudah dinormalisasi
+// (huruf saja, tanpa titik/spasi, huruf besar semua). Contoh: "S.H." / "SH" -> "SH"
 function tokenPendidikanLevel(tok) {
     if (!tok) return null;
+
+    // Gelar lama setara S1 (Doktorandus/Doktoranda, Insinyur, Apoteker)
     if (tok === "DRS" || tok === "DRA" || tok === "IR" || tok === "APT") return "S1";
+
+    // Gelar Doktor (S3) / Ph.D
     if (tok === "DR" || tok === "PHD" || tok.startsWith("DOKTOR")) return "S3";
+
+    // Gelar Spesialis (Sp.A, Sp.OG, dst) -> setara S2
     if (/^SP[A-Z]{0,6}$/.test(tok)) return "S2";
+
+    // Gelar Magister (M.H, M.Kn, M.Si, M.Kom, MM, dst) -> S2
     if (/^M[A-Z]{1,8}$/.test(tok)) return "S2";
+
+    // Gelar Diploma III (A.Md, A.Md.Kep, A.Md.Kom, dst) -> D3
     if (/^AMD[A-Z]{0,8}$/.test(tok)) return "D3";
+
+    // Gelar Sarjana (S.H, S.E, S.T, S.Kom, S.Pd, S.IP, S.Tr, dst) -> S1
     if (/^S[A-Z]{1,10}$/.test(tok)) return "S1";
+
     return null;
 }
 
+// Menentukan jenjang pendidikan tertinggi dari string Nama (termasuk gelar depan & belakang)
+// Mengadaptasi berbagai variasi penulisan gelar yang sama (mis. "SH" vs "S.H." vs "S,H")
 function extractJenjangPendidikan(namaRaw) {
     if (!namaRaw) return "SLTA";
     let raw = namaRaw.toString().trim();
@@ -768,15 +777,20 @@ function extractJenjangPendidikan(namaRaw) {
         if (lvl && (!highest || pendidikanRank[lvl] > pendidikanRank[highest])) highest = lvl;
     };
 
+    // --- Gelar di depan nama ---
+    // "Dr." (huruf D besar) = Doktor -> S3. "dr." (huruf d kecil) = dokter umum -> setara S1 (profesi).
     if (/^(Prof\.?\s*)?Dr\.?\s+/.test(raw)) upgrade("S3");
     else if (/^dr\.?\s+/.test(raw)) upgrade("S1");
     if (/^(Drs\.?|Dra\.?)\s+/i.test(raw)) upgrade("S1");
     if (/^Ir\.?\s+/.test(raw)) upgrade("S1");
 
+    // --- Gelar di belakang nama (setelah koma pertama) ---
     let commaIdx = raw.indexOf(',');
     if (commaIdx !== -1) {
         let suffixPart = raw.slice(commaIdx + 1);
         suffixPart.split(',').forEach(t => {
+            // Normalisasi: buang semua karakter selain huruf, lalu uppercase.
+            // Ini menyatukan variasi seperti "S.H." , "S,H", "SH", " s.h " menjadi "SH".
             let norm = t.replace(/[^a-zA-Z]/g, '').toUpperCase();
             upgrade(tokenPendidikanLevel(norm));
         });
@@ -803,6 +817,7 @@ function generateRekapPendidikan() {
     });
 
     let html = `<table><tr><th>Satuan Kerja</th>${pendidikanOrder.map(j => `<th>${j}</th>`).join('')}<th class="grand-total">Total</th></tr>`;
+
     let sums = { S3: 0, S2: 0, S1: 0, D3: 0, SLTA: 0 };
     let grand = 0;
 
@@ -825,6 +840,7 @@ function generateRekapPendidikan() {
     document.getElementById("rekapPendidikanTable").innerHTML = html;
 }
 
+// === REKAP JABATAN ===
 const pelaksanaList = [
     "Penelaah Penuntutan Dan Penegakan Hukum", "Penelaah Teknis Kebijakan",
     "Operator Layanan Operasional", "Pengelola Penanganan Perkara",
@@ -955,6 +971,10 @@ function drawJabatanTables(data, groupBySatker = false) {
     let globalNo = 1;
     let grandTotal = 0;
 
+    // Merender daftar nama pegawai di dalam sebuah jabatan/kategori.
+    // Jika groupBySatker aktif (filter Satker = "Semua Satker"), nama diurutkan & dikelompokkan
+    // per satker, dengan nama satker ditampilkan sebagai header di atas anggota pertamanya,
+    // dan nomor urut (list angka) diulang mulai dari 1 untuk tiap satker.
     const renderNamesList = (names) => {
         if (!groupBySatker) {
             return `<ul>${names.map(n => `<li>${n.nama}</li>`).join('')}</ul>`;
@@ -1022,6 +1042,9 @@ function drawJabatanTables(data, groupBySatker = false) {
     area.innerHTML += `<table><tr class="total-row"><td colspan="2" style="text-align:right; padding-right:20px;">JUMLAH TOTAL PEGAWAI :</td><td width="100">${grandTotal}</td></tr></table>`;
 }
 
+// === REKAP JABATAN KOSONG ===
+// Sumber data: file "Tipe Kejaksaan dan Jabatan Struktural.xlsx"
+// Daftar satuan kerja beserta tipenya (dipakai untuk menentukan daftar jabatan yang wajib ada)
 const satkerConfig = [
     { name: "Kejaksaan Tinggi Aceh", tipe: "KEJAKSAAN_TINGGI" },
     { name: "Kejaksaan Negeri Banda Aceh", tipe: "KN_TIPE_A" },
@@ -1051,6 +1074,10 @@ const satkerConfig = [
     { name: "Cabang Kejaksaan Negeri Aceh Selatan di Bakongan", tipe: "CABANG_KN" }
 ];
 
+// Daftar jabatan struktural yang wajib ada per tipe satuan kerja.
+// Item berupa string = nama jabatan biasa (dicocokkan persis dengan Jabatan pegawai, tanpa bagian "pada ...").
+// Item berupa objek = kasus khusus (nama jabatan yang sama muncul lebih dari sekali dalam satu satker,
+// sehingga perlu penanda tambahan (extra) untuk membedakan, mis. 2 "Kepala Seksi Penuntutan" di Kejaksaan Tinggi).
 const jabatanRequiredByTipe = {
     KEJAKSAAN_TINGGI: [
         "Kepala Kejaksaan Tinggi",
@@ -1165,17 +1192,30 @@ function normalizeSatkerName(s) {
     return (s || "").toString().trim().toUpperCase().replace(/\s+/g, ' ');
 }
 
+// Meratakan spasi & huruf besar untuk perbandingan teks jabatan secara persis
 function normalizeText(s) {
     return (s || "").toString().replace(/\s+/g, ' ').trim().toUpperCase();
 }
 
+// Mengambil nama jabatan "inti" dengan membuang bagian "pada ..." di belakangnya
+// (bagian setelah kata "pada" bisa berisi nama satker langsung, atau unit perantara
+// seperti "Asisten Bidang X Kejaksaan Tinggi Aceh" -- keduanya diabaikan di sini,
+// karena kecocokan satkernya sudah dijamin lewat pengelompokan per kolom Satker).
 function extractJabatanCore(jabRaw) {
     if (!jabRaw) return "";
     return jabRaw.toString().split(/\bPada\b/i)[0].replace(/\s+/g, ' ').trim();
 }
 
+// 3 jabatan "kepala kantor" ini ditulis LANGSUNG diikuti nama satuan kerjanya,
+// TANPA kata "pada" -- misalnya "Kepala Kejaksaan Tinggi Aceh", "Kepala Kejaksaan Negeri Sabang",
+// "Kepala Cabang Kejaksaan Negeri Pidie di Kota Bakti".
+// Semua jabatan lainnya ditulis: [Nama Jabatan] pada [Nama Satuan Kerja / Unit].
 const KEPALA_KANTOR_TITLES = ["Kepala Kejaksaan Tinggi", "Kepala Kejaksaan Negeri", "Kepala Cabang Kejaksaan Negeri"];
 
+// Menentukan tingkat Eselon (II/III/IV/V) dari nama jabatan, berdasarkan pola penamaan baku
+// (dicocokkan dari data pegawai riil: Kepala Kejaksaan Tinggi & Wakilnya = II; Asisten, Koordinator,
+// Kepala Bagian Tata Usaha, Kepala Kejaksaan Negeri = III; Kepala Cabang Kejaksaan Negeri, Kepala Seksi,
+// Kepala Subbagian, Kepala Subbidang, Pemeriksa = IV; Kepala Subseksi, Kepala Urusan = V).
 function getEselonLevelFromTitle(title) {
     let t = (title || "").toString().trim();
     if (/^Kepala Kejaksaan Tinggi/i.test(t) || /^Wakil Kepala Kejaksaan Tinggi/i.test(t)) return "II";
@@ -1198,6 +1238,7 @@ function generateRekapEselonKosong() {
     const hStat = findKey(['Status Pegawai', 'Status']);
     const eselonLevels = ["II", "III", "IV", "V"];
 
+    // Kelompokkan data (jabatan + eselon aktual) pegawai per satker, kecuali yang berstatus "Dikaryakan"
     let dataBySatker = {};
     pegawai.forEach(p => {
         let status = (p[hStat] || "").toString().toLowerCase().trim();
@@ -1205,6 +1246,7 @@ function generateRekapEselonKosong() {
         let key = normalizeSatkerName(p[hSat]);
         if (!dataBySatker[key]) dataBySatker[key] = [];
         if (p[hJab]) {
+            // Ambil bagian Eselon di sebelah kiri karakter "/", mis. "IV/a" -> "IV"
             let eseRaw = (p[hEse] || "").toString().split('/')[0].trim().toUpperCase();
             dataBySatker[key].push({ jabatan: p[hJab].toString(), eselon: eseRaw });
         }
@@ -1224,6 +1266,7 @@ function generateRekapEselonKosong() {
             let isString = typeof item === 'string';
             let displayName = isString ? item : item.name;
 
+            // Cari pegawai yang benar-benar menjabat posisi ini
             let matched;
             if (isString) {
                 if (KEPALA_KANTOR_TITLES.includes(item)) {
@@ -1244,10 +1287,14 @@ function generateRekapEselonKosong() {
             }
 
             if (matched) {
+                // Terisi: level eselon diambil langsung dari kolom Eselon pegawai bersangkutan.
+                // Jika nilainya tidak valid/kosong, gunakan pola nama jabatan sebagai cadangan.
                 let level = eselonLevels.includes(matched.eselon) ? matched.eselon : getEselonLevelFromTitle(displayName);
                 if (!level) return;
                 tally[level].terisi++;
             } else {
+                // Kosong: tidak ada data pegawai untuk dibaca kolom Eselon-nya,
+                // sehingga level ditentukan dari pola nama jabatan.
                 let level = getEselonLevelFromTitle(displayName);
                 if (!level) return;
                 tally[level].kosong++;
@@ -1307,6 +1354,7 @@ function generateRekapJabatanKosong() {
     const hSat = findKey(['Satker']);
     const hJab = findKey(['Jabatan']);
 
+    // Kelompokkan seluruh nilai kolom Jabatan pegawai per satker (kunci dinormalisasi)
     let jabatanBySatker = {};
     pegawai.forEach(p => {
         let key = normalizeSatkerName(p[hSat]);
@@ -1314,7 +1362,8 @@ function generateRekapJabatanKosong() {
         if (p[hJab]) jabatanBySatker[key].push(p[hJab].toString());
     });
 
-    let hasilPerSatker = [];
+    // Susun daftar jabatan kosong per satker
+    let hasilPerSatker = []; // { satker, kosong: [nama jabatan, ...] }
 
     satkerConfig.forEach(cfg => {
         let key = normalizeSatkerName(cfg.name);
@@ -1329,13 +1378,20 @@ function generateRekapJabatanKosong() {
 
             if (isString) {
                 if (KEPALA_KANTOR_TITLES.includes(item)) {
+                    // Ditulis langsung "Kepala [Nama Satuan Kerja]", tanpa kata "pada"
                     let expected = normalizeText("Kepala " + cfg.name);
                     isFilled = jabatanPegawai.some(j => normalizeText(j) === expected);
                 } else {
+                    // Bandingkan bagian sebelum kata "pada" secara PERSIS dengan nama jabatan yang wajib ada.
+                    // Bagian satker/unit setelah "pada" tidak perlu dicocokkan lagi karena data pegawai
+                    // sudah dikelompokkan berdasarkan kolom Satker.
                     let target = normalizeText(item);
                     isFilled = jabatanPegawai.some(j => normalizeText(extractJabatanCore(j)) === target);
                 }
             } else {
+                // Kasus khusus: nama jabatan yang sama muncul lebih dari sekali dalam satu satker
+                // (mis. 2x "Kepala Seksi Penuntutan" di Kejaksaan Tinggi), dibedakan lewat kata penanda (extra)
+                // yang harus muncul di bagian setelah kata "pada".
                 let coreTarget = normalizeText(item.core);
                 let extraTarget = normalizeText(item.extra);
                 isFilled = jabatanPegawai.some(j => {
@@ -1347,6 +1403,7 @@ function generateRekapJabatanKosong() {
 
             if (!isFilled) kosong.push(displayName);
         });
+
 
         if (kosong.length > 0) hasilPerSatker.push({ satker: cfg.name, kosong });
     });
@@ -1382,7 +1439,112 @@ function generateRekapJabatanKosong() {
     container.innerHTML = html;
 }
 
+// === REKAP MASA KERJA ===
+// Mengubah teks "8 thn 4 bln 29 hari" menjadi jumlah hari (untuk pengurutan). Tidak terbaca -> -1 (paling bawah).
+function parseLamaMenjabat(txt) {
+    let m = (txt || '').toString().match(/(\d+)\s*thn\s*(\d+)\s*bln\s*(\d+)\s*hari/i);
+    if (!m) return -1;
+    return parseInt(m[1], 10) * 365 + parseInt(m[2], 10) * 30 + parseInt(m[3], 10);
+}
+
+function generateRekapMasaKerja() {
+    const area = document.getElementById('rekapMasaKerjaArea');
+    if (!pegawai || pegawai.length === 0) {
+        area.innerHTML = "<p style='color:#c00'>Belum ada data yang diupload.</p>";
+        return;
+    }
+    const hNama = findKey(['Nama']);
+    const hJab = findKey(['Jabatan']);
+    const hGol = findKey(['Gol/Pangkat', 'Golongan', 'Pangkat']);
+    const hSat = findKey(['Satker']);
+    const hEse = findKey(['Eselon']);
+    const hStat = findKey(['Status Pegawai', 'Status']);
+    const hTmt = allHeaders.find(h => /lama\s*menjabat|tmt/i.test(h)) || 'Lama Menjabat (TMT)';
+
+    // Dropdown filter satker (pilihan sebelumnya dipertahankan)
+    let sel = document.getElementById('masaKerjaSatkerDropdown');
+    let prev = sel.value || 'ALL';
+    let satkerList = [...new Set(pegawai.map(p => p[hSat]).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="ALL">-- SEMUA SATKER (GABUNGAN) --</option>' + satkerList.map(x => `<option value="${x}">${x}</option>`).join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    const isAll = sel.value === 'ALL';
+    const data = isAll ? pegawai : pegawai.filter(p => p[hSat] === sel.value);
+
+    // Pengelompokan identik dengan Rekap Jabatan & Eselon
+    const res = { struktural: {}, fungsional: {}, cpns: {}, pelaksana: {}, dikaryakan: [] };
+    const add = (bucket, key, item) => { (bucket[key] = bucket[key] || []).push(item); };
+    data.forEach(p => {
+        const jabRaw = p[hJab] ? p[hJab].toString() : '';
+        const eselon = p[hEse] ? p[hEse].toString().trim() : '';
+        const status = p[hStat] ? p[hStat].toString().toLowerCase().trim() : '';
+        const gol = p[hGol] ? p[hGol].toString().toLowerCase() : '';
+        const item = { p, hari: parseLamaMenjabat(p[hTmt]) };
+
+        if (status === 'dikaryakan') { res.dikaryakan.push(item); return; }
+        if (eselon !== '' && eselon !== '-') { add(res.struktural, 'Jabatan Struktural ' + eselon, item); return; }
+        const cleaned = cleanJabatanName(jabRaw);
+        if (/keahlian|keterampilan|calon jaksa/i.test(jabRaw)) { add(res.cpns, cleaned, item); return; }
+        if (pelaksanaList.some(pl => cleaned.toLowerCase().includes(pl.toLowerCase()))) { add(res.pelaksana, cleaned, item); return; }
+        if (gol.includes('jaksa')) add(res.fungsional, 'Jaksa Fungsional', item);
+        else add(res.fungsional, cleaned, item);
+    });
+
+    // Daftar pegawai di dalam dropdown: masa menjabat paling lama di paling atas
+    const byTenure = (a, b) => b.hari - a.hari || (a.p[hNama] || '').toString().localeCompare((b.p[hNama] || '').toString(), 'id');
+    const renderList = (items) => {
+        const sorted = [...items].sort(byTenure);
+        return '<ul>' + sorted.map(({ p }) => {
+            const detail = [
+                'Jabatan: ' + (p[hJab] || '-'),
+                'Gol/Pangkat: ' + (p[hGol] || '-'),
+                'Lama Menjabat (TMT): ' + (p[hTmt] || '-')
+            ];
+            if (isAll) detail.push('Satker: ' + (p[hSat] || '-'));
+            return `<li><b>${p[hNama] || 'Tanpa Nama'}</b><br><span class="mk-detail">${detail.join(' &middot; ')}</span></li>`;
+        }).join('') + '</ul>';
+    };
+    const longest = (items) => {
+        const m = items.reduce((a, b) => (b.hari > a.hari ? b : a), items[0]);
+        return m.hari >= 0 ? (m.p[hTmt] || '') : '';
+    };
+
+    let globalNo = 1, grandTotal = 0;
+    const makeTable = (title, bucket, isFungsional) => {
+        let sectionCount = 0;
+        Object.values(bucket).forEach(arr => sectionCount += arr.length);
+        let html = `<table><thead>
+            <tr><th colspan="3"><div class="section-header"><span>${title}</span><span class="subtotal-badge">JUMLAH: ${sectionCount}</span></div></th></tr>
+            <tr><th width="50">No</th><th>Jabatan</th><th width="100">Total</th></tr>
+        </thead><tbody>`;
+        let keys = Object.keys(bucket);
+        if (isFungsional) keys.sort((a, b) => (a === 'Jaksa Fungsional' ? -1 : b === 'Jaksa Fungsional' ? 1 : a.localeCompare(b)));
+        else keys.sort();
+        keys.forEach(key => {
+            const items = bucket[key];
+            if (items.length === 0) return;
+            grandTotal += items.length;
+            const lg = longest(items);
+            html += `<tr><td>${globalNo++}</td><td class="jabatan-name"><details><summary>${key}${lg ? ` <span class="mk-longest">&middot; terlama ${lg}</span>` : ''}</summary>${renderList(items)}</details></td><td><b>${items.length}</b></td></tr>`;
+        });
+        return html + '</tbody></table>';
+    };
+
+    let html = '';
+    html += makeTable('JABATAN STRUKTURAL', res.struktural);
+    html += makeTable('JABATAN FUNGSIONAL TERTENTU', res.fungsional, true);
+    html += makeTable('FUNGSIONAL TERTENTU CPNS', res.cpns);
+    html += makeTable('JABATAN PELAKSANA', res.pelaksana);
+
+    grandTotal += res.dikaryakan.length;
+    html += `<table><thead><tr><th colspan="3"><div class="section-header"><span>PEGAWAI DIKARYAKAN</span><span class="subtotal-badge">JUMLAH: ${res.dikaryakan.length}</span></div></th></tr></thead>
+        <tbody><tr><td>${globalNo++}</td><td class="jabatan-name"><details><summary>Daftar Pegawai Dikaryakan</summary>${res.dikaryakan.length ? renderList(res.dikaryakan) : ''}</details></td><td><b>${res.dikaryakan.length}</b></td></tr></tbody></table>`;
+    html += `<table><tr class="total-row"><td colspan="2" style="text-align:right; padding-right:20px;">JUMLAH TOTAL PEGAWAI :</td><td width="100">${grandTotal}</td></tr></table>`;
+    area.innerHTML = html;
+}
+
+// === PENYIMPANAN URUTAN & CHECKLIST ===
 function saveColumnSettings() {
+    // Mode Daftar
     const listItems = Array.from(document.querySelectorAll('#listOrder .draggable-item'));
     const listOrderData = listItems.map(item => ({
         header: item.dataset.header,
@@ -1390,6 +1552,7 @@ function saveColumnSettings() {
     }));
     localStorage.setItem('listColumnsOrder', JSON.stringify(listOrderData));
 
+    // Mode Tabel
     const tableSettings = [];
     document.querySelectorAll('#tableSelectors .draggable-list').forEach(list => {
         const colItems = Array.from(list.querySelectorAll('.draggable-item'));
@@ -1403,6 +1566,7 @@ function saveColumnSettings() {
 }
 
 function loadColumnSettings() {
+    // Mode Daftar
     const savedListOrder = localStorage.getItem('listColumnsOrder');
     if (savedListOrder) {
         const savedData = JSON.parse(savedListOrder);
@@ -1427,6 +1591,7 @@ function loadColumnSettings() {
         });
     }
 
+    // Mode Tabel
     const savedTableOrder = localStorage.getItem('tableColumnsOrder');
     if (savedTableOrder) {
         const savedCols = JSON.parse(savedTableOrder);
@@ -1460,6 +1625,7 @@ function loadColumnSettings() {
     refreshView();
 }
 
+// === DRAG & DROP ===
 function setupDragAndDrop(container) {
     let draggedItem = null;
 
@@ -1502,7 +1668,18 @@ function getDragAfterElement(container, y) {
     }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
 
+// === GENERATE PENGATURAN KOLOM ===
+// Menandai ketersediaan kolom "Lama Menjabat (TMT)" pada panel pengaturan kolom
+function updateTmtNote() {
+    let tmt = allHeaders.find(h => /lama\s*menjabat|tmt/i.test(h));
+    let msg = tmt
+        ? `✅ Kolom <b>${tmt}</b> tersedia di daftar centang di bawah (urutan daftar mengikuti abjad; geser untuk mengatur posisinya).`
+        : `⚠️ Kolom "Lama Menjabat (TMT)" tidak ditemukan pada data yang dimuat. Pastikan kolom tersebut ada di file Excel / Google Sheets.`;
+    document.querySelectorAll('.tmt-note').forEach(el => { el.innerHTML = msg; });
+}
+
 function generateListOrder() {
+    updateTmtNote();
     let container = document.getElementById('listOrder');
     container.innerHTML = '';
     let hs = [...allHeaders];
@@ -1549,6 +1726,7 @@ function generateTableSelectors() {
     refreshView();
 }
 
+// === DOWNLOAD WORD / EXCEL / PDF ===
 function downloadWordFromTables(selectorAll, filename, title) {
     let tables = document.querySelectorAll(selectorAll);
     if (!tables.length) { alert('Tidak ada data untuk diunduh.'); return; }
@@ -1612,13 +1790,17 @@ function downloadPDFFromTables(selectorAll, filename, title) {
     doc.save(filename + '.pdf');
 }
 
+// === UPLOAD ===
+
+// Memproses workbook (dari file Excel ATAU dari CSV Google Sheets) menjadi data pegawai.
+// Dipakai bersama oleh upload manual dan pemuatan otomatis dari Google Sheets agar konsisten.
 function updateHeaderDate() {
     let el = document.getElementById('dateDisplayHeader');
     if (el) el.innerText = lastProcessDate || 'Belum ada data';
 }
 
-// === DASHBOARD & CHART UPDATE ===
-let dashboardCharts = {};
+// === DASHBOARD ===
+let dashboardCharts = {}; // menyimpan instance Chart.js agar bisa di-destroy sebelum digambar ulang
 
 function isJaksaGol(rawGol) {
     return (rawGol || "").toString().toLowerCase().includes("jaksa");
@@ -1635,15 +1817,13 @@ function populateDashboardSatkerFilter(hSat) {
 }
 
 function renderDashboard() {
-    const emptyState = document.getElementById('dashboardEmptyState');
-    const content = document.getElementById('dashboardContent');
-
+    let emptyState = document.getElementById('dashboardEmptyState');
+    let content = document.getElementById('dashboardContent');
     if (!pegawai || pegawai.length === 0) {
         emptyState.style.display = 'block';
         content.style.display = 'none';
         return;
     }
-
     emptyState.style.display = 'none';
     content.style.display = 'block';
 
@@ -1655,25 +1835,10 @@ function renderDashboard() {
     const hEse = findKey(['Eselon']);
 
     populateDashboardSatkerFilter(hSat);
-    const selectedSatker = document.getElementById('dashboardSatkerFilter')?.value || "ALL";
-    const dataPegawai = selectedSatker === "ALL"
-        ? pegawai
-        : pegawai.filter(p => p[hSat] === selectedSatker);
+    let selectedSatker = document.getElementById('dashboardSatkerFilter')?.value || "ALL";
+    let dataPegawai = selectedSatker === "ALL" ? pegawai : pegawai.filter(p => p[hSat] === selectedSatker);
 
-    const satkerSuffix = selectedSatker === "ALL"
-        ? " Se Wilayah Aceh"
-        : " pada " + selectedSatker;
-
-    document.getElementById('titleChartJK').textContent =
-        "👥 Komposisi Jenis Kelamin — Keseluruhan, Jaksa, TU" + satkerSuffix;
-    document.getElementById('titleChartGol').textContent =
-        "🎖️ Distribusi Golongan — Keseluruhan, Jaksa, TU" + satkerSuffix;
-    document.getElementById('titleChartPend').textContent =
-        "🎓 Jenjang Pendidikan — Jaksa & TU" + satkerSuffix;
-    document.getElementById('titleChartSatker').textContent =
-        "🏢 Jumlah Pegawai" + satkerSuffix;
-
-    // KPI
+    // --- Hitung KPI dasar ---
     let totalPegawai = dataPegawai.length;
     let jkCount = { L: 0, P: 0 };
     let dikaryakanCount = 0;
@@ -1681,169 +1846,109 @@ function renderDashboard() {
     let satkerSet = new Set();
 
     dataPegawai.forEach(p => {
-        const jk = parseData(p).jk;
+        let jk = parseData(p).jk;
         jkCount[jk] = (jkCount[jk] || 0) + 1;
-
-        const status = (p[hStat] || "").toString().toLowerCase().trim();
+        let status = (p[hStat] || "").toString().toLowerCase().trim();
         if (status === "dikaryakan") dikaryakanCount++;
-
-        const eselon = (p[hEse] || "").toString().trim();
+        let eselon = (p[hEse] || "").toString().trim();
         if (eselon !== "" && eselon !== "-") strukturalCount++;
-
         if (p[hSat]) satkerSet.add(p[hSat]);
     });
 
-    // Komposisi jenis kelamin
-    const jkRinci = {
+    // --- Rincian Jenis Kelamin: Keseluruhan / Jaksa / TU ---
+    let jkRinci = {
         Keseluruhan: { L: 0, P: 0 },
         Jaksa: { L: 0, P: 0 },
         TU: { L: 0, P: 0 }
     };
-
     dataPegawai.forEach(p => {
-        const jk = parseData(p).jk;
+        let jk = parseData(p).jk;
         jkRinci.Keseluruhan[jk]++;
-
         if (isJaksaGol(p[hGol])) jkRinci.Jaksa[jk]++;
         else jkRinci.TU[jk]++;
     });
 
-    // Distribusi golongan: 2 bar per golongan (Jaksa dan TU),
-    // masing-masing bar di-stack Laki-laki + Perempuan.
-    const golDataMap = {};
-    const golOrderUnion = [...new Set([...GOLONGAN_JAKSA_LIST, ...GOLONGAN_TU_LIST])];
-
-    golOrderUnion.forEach(g => {
-        golDataMap[g] = { jaksa_L: 0, jaksa_P: 0, tu_L: 0, tu_P: 0 };
-    });
-
+    // --- Rincian Golongan: per tingkat golongan, dipisah Jaksa / TU dan Laki-laki / Perempuan ---
+    let golRinci = { Jaksa: { L: {}, P: {} }, TU: { L: {}, P: {} } };
     dataPegawai.forEach(p => {
-        const g = extractGolongan(p[hGol]);
-        const jk = parseData(p).jk;
-
-        if (!golDataMap[g]) {
-            golDataMap[g] = { jaksa_L: 0, jaksa_P: 0, tu_L: 0, tu_P: 0 };
-            if (!golOrderUnion.includes(g)) golOrderUnion.push(g);
-        }
-
-        if (isJaksaGol(p[hGol])) {
-            if (jk === 'L') golDataMap[g].jaksa_L++;
-            else golDataMap[g].jaksa_P++;
-        } else {
-            if (jk === 'L') golDataMap[g].tu_L++;
-            else golDataMap[g].tu_P++;
-        }
+        let g = extractGolongan(p[hGol]);
+        let grp = isJaksaGol(p[hGol]) ? 'Jaksa' : 'TU';
+        let jk = parseData(p).jk;
+        golRinci[grp][jk][g] = (golRinci[grp][jk][g] || 0) + 1;
     });
+    // Urutan tingkat golongan: gabungan daftar Jaksa & TU (tertinggi ke terendah), lalu golongan lain yang muncul di data
+    let golOrderUnion = [...new Set([...GOLONGAN_JAKSA_LIST, ...GOLONGAN_TU_LIST])];
+    ['Jaksa', 'TU'].forEach(grp => ['L', 'P'].forEach(jk => {
+        Object.keys(golRinci[grp][jk]).forEach(g => { if (!golOrderUnion.includes(g)) golOrderUnion.push(g); });
+    }));
+    // Tampilkan hanya golongan yang ada pegawainya
+    let golOrder = golOrderUnion.filter(g =>
+        (golRinci.Jaksa.L[g] || 0) + (golRinci.Jaksa.P[g] || 0) + (golRinci.TU.L[g] || 0) + (golRinci.TU.P[g] || 0) > 0);
 
-    const activeGolLabels = golOrderUnion.filter(g => {
-        const d = golDataMap[g];
-        return d.jaksa_L + d.jaksa_P + d.tu_L + d.tu_P > 0;
-    });
-
-    // Jenjang pendidikan: dua kelompok bar (Jaksa dan TU).
-    const pendOrder = ['S3', 'S2', 'S1', 'D3', 'SLTA'];
-    const pendDataMap = {};
-    pendOrder.forEach(j => { pendDataMap[j] = { jaksa: 0, tu: 0 }; });
-
+    // --- Jenjang Pendidikan: dipisah Jaksa / TU (logic gelar sama dengan Rekap Pendidikan) ---
+    let pendRinci = {
+        Jaksa: { S3: 0, S2: 0, S1: 0, D3: 0, SLTA: 0 },
+        TU: { S3: 0, S2: 0, S1: 0, D3: 0, SLTA: 0 }
+    };
     dataPegawai.forEach(p => {
-        const j = extractJenjangPendidikan(p[hNama]);
-        if (!pendDataMap[j]) pendDataMap[j] = { jaksa: 0, tu: 0 };
-
-        if (isJaksaGol(p[hGol])) pendDataMap[j].jaksa++;
-        else pendDataMap[j].tu++;
+        let j = extractJenjangPendidikan(p[hNama]);
+        let grp = isJaksaGol(p[hGol]) ? 'Jaksa' : 'TU';
+        pendRinci[grp][j] = (pendRinci[grp][j] || 0) + 1;
     });
 
-    // Jumlah pegawai per seluruh satker, L/P.
-    const satkerDataMap = {};
+    // --- Jumlah Pegawai per Satker (seluruh satker), dipisah Laki-laki / Perempuan ---
+    let satkerRinci = {};
     dataPegawai.forEach(p => {
-        const s = p[hSat] || "Lainnya";
-        const jk = parseData(p).jk;
-
-        if (!satkerDataMap[s]) satkerDataMap[s] = { L: 0, P: 0, total: 0 };
-        if (jk === 'L') satkerDataMap[s].L++;
-        else satkerDataMap[s].P++;
-        satkerDataMap[s].total++;
+        let sName = p[hSat] || "Lainnya";
+        if (!satkerRinci[sName]) satkerRinci[sName] = { L: 0, P: 0 };
+        satkerRinci[sName][parseData(p).jk]++;
     });
+    let satkerRows = Object.entries(satkerRinci).sort((x, y) => (y[1].L + y[1].P) - (x[1].L + x[1].P));
 
-    const sortedSatkers = Object.entries(satkerDataMap)
-        .sort((a, b) => b[1].total - a[1].total);
-
-    // Singkatan hanya untuk label diagram:
-    // Kejaksaan Tinggi -> KT, Kejaksaan Negeri -> KN,
-    // Cabang Kejaksaan Negeri -> CKN.
-    function shortSatkerName(name) {
-        return (name || "Lainnya")
-            .toString()
-            .replace(/\bCabang\s+Kejaksaan\s+Negeri\b/gi, "CKN")
-            .replace(/\bKejaksaan\s+Tinggi\b/gi, "KT")
-            .replace(/\bKejaksaan\s+Negeri\b/gi, "KN")
-            .replace(/\s+/g, " ")
-            .trim();
-    }
-
-    const satkerLabels = sortedSatkers.map(s => shortSatkerName(s[0]));
-    const satkerLData = sortedSatkers.map(s => s[1].L);
-    const satkerPData = sortedSatkers.map(s => s[1].P);
-
-    const satkerWrap = document.getElementById('wrapChartSatker');
-    satkerWrap.style.height = Math.max(420, satkerLabels.length * 38) + 'px';
-    satkerWrap.style.overflowY = 'auto';
-
-    // Ringkasan jabatan kosong
+    // --- Hitung ringkasan Jabatan Kosong (memakai data referensi yang sama dengan menu terkait) ---
     let totalJabatanKosong = 0;
-
     try {
-        const dataBySatker = {};
-
+        let dataBySatker = {};
         pegawai.forEach(p => {
-            const status = (p[hStat] || "").toString().toLowerCase().trim();
+            let status = (p[hStat] || "").toString().toLowerCase().trim();
             if (status === "dikaryakan") return;
-
-            const key = normalizeSatkerName(p[hSat]);
+            let key = normalizeSatkerName(p[hSat]);
             if (!dataBySatker[key]) dataBySatker[key] = [];
             if (p[hJab]) dataBySatker[key].push(p[hJab].toString());
         });
-
-        const satkerConfigFiltered = selectedSatker === "ALL"
-            ? satkerConfig
-            : satkerConfig.filter(c => c.name === selectedSatker);
-
+        let satkerConfigFiltered = selectedSatker === "ALL" ? satkerConfig : satkerConfig.filter(c => c.name === selectedSatker);
         satkerConfigFiltered.forEach(cfg => {
-            const key = normalizeSatkerName(cfg.name);
-            const jabatanPegawai = dataBySatker[key] || [];
-            const requiredList = jabatanRequiredByTipe[cfg.tipe] || [];
-
+            let key = normalizeSatkerName(cfg.name);
+            let jabatanPegawai = dataBySatker[key] || [];
+            let requiredList = jabatanRequiredByTipe[cfg.tipe] || [];
             requiredList.forEach(item => {
-                const isString = typeof item === 'string';
+                let isString = typeof item === 'string';
                 let isFilled;
-
                 if (isString) {
                     if (KEPALA_KANTOR_TITLES.includes(item)) {
-                        const expected = normalizeText("Kepala " + cfg.name);
+                        let expected = normalizeText("Kepala " + cfg.name);
                         isFilled = jabatanPegawai.some(j => normalizeText(j) === expected);
                     } else {
-                        const target = normalizeText(item);
-                        isFilled = jabatanPegawai.some(j =>
-                            normalizeText(extractJabatanCore(j)) === target
-                        );
+                        let target = normalizeText(item);
+                        isFilled = jabatanPegawai.some(j => normalizeText(extractJabatanCore(j)) === target);
                     }
                 } else {
-                    const coreTarget = normalizeText(item.core);
-                    const extraTarget = normalizeText(item.extra);
+                    let coreTarget = normalizeText(item.core);
+                    let extraTarget = normalizeText(item.extra);
                     isFilled = jabatanPegawai.some(j => {
-                        const core = normalizeText(extractJabatanCore(j));
-                        const full = normalizeText(j);
+                        let core = normalizeText(extractJabatanCore(j));
+                        let full = normalizeText(j);
                         return core === coreTarget && full.includes(extraTarget);
                     });
                 }
-
                 if (!isFilled) totalJabatanKosong++;
             });
         });
-    } catch (e) {}
+    } catch (e) { /* referensi jabatan wajib belum siap, lewati */ }
 
-    // KPI Cards
-    document.getElementById('kpiGrid').innerHTML = `
+    // --- Render KPI Cards ---
+    const kpiGrid = document.getElementById('kpiGrid');
+    kpiGrid.innerHTML = `
         <div class="kpi-card">
             <div class="kpi-label">Total Pegawai</div>
             <div class="kpi-value">${totalPegawai.toLocaleString('id-ID')}</div>
@@ -1871,330 +1976,211 @@ function renderDashboard() {
         </div>
     `;
 
-    // Chart 1: 3 doughnut + badge total yang digambar tepat di pusat chartArea.
-    const jkGroups = ['Keseluruhan', 'Jaksa', 'TU'];
-    const jkCanvasByGroup = {
-        Keseluruhan: 'chartJK_keseluruhan',
-        Jaksa: 'chartJK_jaksa',
-        TU: 'chartJK_tu'
-    };
+    // --- Judul dinamis: ikut pilihan satker ---
+    let suffix = selectedSatker === 'ALL' ? 'Se Wilayah Aceh' : 'pada ' + prettySatker(selectedSatker);
+    let suffixHyphen = selectedSatker === 'ALL' ? 'Se-Wilayah Aceh' : 'pada ' + prettySatker(selectedSatker);
+    document.getElementById('titleJK').textContent = '👥 Komposisi Jenis Kelamin — Keseluruhan, Jaksa, TU ' + suffix;
+    document.getElementById('titleGol').textContent = '🎖️ Distribusi Golongan — Jaksa & TU ' + suffix;
+    document.getElementById('titlePend').textContent = '🎓 Jenjang Pendidikan — Jaksa & TU ' + suffix;
+    document.getElementById('titleSatker').textContent = '🏢 Jumlah Pegawai ' + suffixHyphen;
 
+    // Warna: biru muda = Laki-laki, merah muda = Perempuan. Border membedakan kelompok Jaksa / TU.
+    const COLOR_L = '#7ec8f7', COLOR_P = '#f7a8c4';
+    const BORDER_ALL = '#0a2540', BORDER_JAKSA = '#e08a00', BORDER_TU = '#1e8e5a';
+    const TEXT_DARK = '#1b2733';
+
+    // --- Chart: Jenis Kelamin (3 doughnut, total di tengah) ---
+    let jkGroups = ['Keseluruhan', 'Jaksa', 'TU'];
+    let jkCanvasByGroup = { Keseluruhan: 'chartJK_keseluruhan', Jaksa: 'chartJK_jaksa', TU: 'chartJK_tu' };
     jkGroups.forEach(g => {
-        const tot = jkRinci[g].L + jkRinci[g].P;
-        const badgeEl = document.getElementById(`totalBadge_${g.toLowerCase()}`);
-        if (badgeEl) badgeEl.textContent = tot.toLocaleString('id-ID');
-
+        let total = jkRinci[g].L + jkRinci[g].P;
+        let bc = g === 'Jaksa' ? BORDER_JAKSA : (g === 'TU' ? BORDER_TU : BORDER_ALL);
         drawChart(jkCanvasByGroup[g], 'doughnut', {
             labels: ['Laki-laki', 'Perempuan'],
-            datasets: [{
-                data: [jkRinci[g].L, jkRinci[g].P],
-                backgroundColor: ['#123d6e', '#c99a2e'],
-                borderWidth: 2,
-                borderColor: '#ffffff'
-            }]
-        }, {
-            cutout: '63%',
-            plugins: {
-                datalabels: {
-                    color: '#fff',
-                    font: { weight: 'bold', size: 11 },
-                    formatter: value => value > 0 ? value.toLocaleString('id-ID') : ''
-                }
-            }
-        });
+            datasets: [{ data: [jkRinci[g].L, jkRinci[g].P], backgroundColor: [COLOR_L, COLOR_P], borderColor: bc, borderWidth: 4 }]
+        }, { cutout: '58%', plugins: { centerText: { text: total.toLocaleString('id-ID') } } });
     });
 
-    // Chart 2: dua bar per golongan (Jaksa & TU),
-    // masing-masing bar dibagi menjadi Laki-laki dan Perempuan.
-    drawChart('chartGol_combined', 'bar', {
-        labels: activeGolLabels,
+    // --- Chart: Golongan (1 bar chart; tiap golongan: bar Jaksa & bar TU, masing-masing dibagi L/P) ---
+    drawChart('chartGol', 'bar', {
+        labels: golOrder,
         datasets: [
-            {
-                label: 'Jaksa — Laki-laki',
-                data: activeGolLabels.map(g => golDataMap[g].jaksa_L),
-                backgroundColor: '#123d6e',
-                stack: 'Jaksa'
-            },
-            {
-                label: 'Jaksa — Perempuan',
-                data: activeGolLabels.map(g => golDataMap[g].jaksa_P),
-                backgroundColor: '#5b82a6',
-                stack: 'Jaksa'
-            },
-            {
-                label: 'TU — Laki-laki',
-                data: activeGolLabels.map(g => golDataMap[g].tu_L),
-                backgroundColor: '#c99a2e',
-                stack: 'TU'
-            },
-            {
-                label: 'TU — Perempuan',
-                data: activeGolLabels.map(g => golDataMap[g].tu_P),
-                backgroundColor: '#e3c67f',
-                stack: 'TU'
-            }
+            { label: 'Laki-laki (Jaksa)', stack: 'Jaksa', data: golOrder.map(g => golRinci.Jaksa.L[g] || 0), backgroundColor: COLOR_L, borderColor: BORDER_JAKSA, borderWidth: 3, borderSkipped: false, datalabels: { color: TEXT_DARK } },
+            { label: 'Perempuan (Jaksa)', stack: 'Jaksa', data: golOrder.map(g => golRinci.Jaksa.P[g] || 0), backgroundColor: COLOR_P, borderColor: BORDER_JAKSA, borderWidth: 3, borderSkipped: false, datalabels: { color: TEXT_DARK } },
+            { label: 'Laki-laki (TU)', stack: 'TU', data: golOrder.map(g => golRinci.TU.L[g] || 0), backgroundColor: COLOR_L, borderColor: BORDER_TU, borderWidth: 3, borderSkipped: false, datalabels: { color: TEXT_DARK } },
+            { label: 'Perempuan (TU)', stack: 'TU', data: golOrder.map(g => golRinci.TU.P[g] || 0), backgroundColor: COLOR_P, borderColor: BORDER_TU, borderWidth: 3, borderSkipped: false, datalabels: { color: TEXT_DARK } }
         ]
     }, {
-        indexAxis: 'y',
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-            datalabels: {
-                color: '#ffffff',
-                font: { weight: 'bold', size: 10 },
-                anchor: 'center',
-                align: 'center',
-                clamp: true,
-                formatter: value => value > 0 ? value.toLocaleString('id-ID') : ''
-            },
-            tooltip: {
-                callbacks: {
-                    title: items => 'Golongan ' + items[0].label,
-                    afterBody: items => {
-                        const idx = items[0].dataIndex;
-                        const g = activeGolLabels[idx];
-                        const d = golDataMap[g];
-
-                        return [
-                            `Jaksa: ${d.jaksa_L + d.jaksa_P}`,
-                            `  Laki-laki: ${d.jaksa_L}`,
-                            `  Perempuan: ${d.jaksa_P}`,
-                            `TU: ${d.tu_L + d.tu_P}`,
-                            `  Laki-laki: ${d.tu_L}`,
-                            `  Perempuan: ${d.tu_P}`
-                        ];
-                    }
-                }
-            }
-        },
-        scales: {
-            x: {
-                stacked: true,
-                beginAtZero: true,
-                ticks: { precision: 0 }
-            },
-            y: {
-                stacked: true,
-                beginAtZero: true,
-                ticks: { precision: 0 }
-            }
-        }
+        datalabelsPosition: 'center',
+        scales: { x: { stacked: true }, y: { stacked: true, grace: '10%' } },
+        plugins: { legend: { display: true, position: 'bottom' }, stackLabel: { labels: ['Jaksa', 'TU'], pairs: [[0, 1], [2, 3]] } }
     });
 
-    // Chart 3: pendidikan, Jaksa dan TU dipisahkan menjadi dua bar.
+    // --- Chart: Pendidikan (bar berkelompok Jaksa vs TU) ---
+    let pendOrder = ['S3', 'S2', 'S1', 'D3', 'SLTA'];
     drawChart('chartPendidikan', 'bar', {
         labels: pendOrder,
         datasets: [
-            {
-                label: 'Jaksa',
-                data: pendOrder.map(j => pendDataMap[j].jaksa),
-                backgroundColor: '#123d6e'
-            },
-            {
-                label: 'TU',
-                data: pendOrder.map(j => pendDataMap[j].tu),
-                backgroundColor: '#c99a2e'
-            }
+            { label: 'Jaksa', data: pendOrder.map(k => pendRinci.Jaksa[k] || 0), backgroundColor: BORDER_JAKSA, borderColor: BORDER_JAKSA, borderWidth: 2 },
+            { label: 'TU', data: pendOrder.map(k => pendRinci.TU[k] || 0), backgroundColor: BORDER_TU, borderColor: BORDER_TU, borderWidth: 2 }
         ]
-    }, {
-        indexAxis: 'y',
-        plugins: {
-            datalabels: {
-                color: '#ffffff',
-                font: { weight: 'bold', size: 10 },
-                anchor: 'center',
-                align: 'center',
-                formatter: value => value > 0 ? value.toLocaleString('id-ID') : ''
-            },
-            tooltip: {
-                callbacks: {
-                    label: context => `${context.dataset.label}: ${context.raw}`
-                }
-            }
-        },
-        scales: {
-            x: { beginAtZero: true, ticks: { precision: 0 } },
-            y: { beginAtZero: true }
-        }
-    });
+    }, { scales: { y: { grace: '10%' } }, plugins: { legend: { display: true, position: 'bottom' } } });
 
-    // Chart 4: seluruh satker, satu bar per satker, stack Laki-laki + Perempuan.
+    // --- Chart: Jumlah Pegawai per Satker (seluruh satker, bar horizontal bertumpuk L/P) ---
+    let satkerWrap = document.getElementById('chartSatkerWrap');
+    if (satkerWrap) satkerWrap.style.height = Math.max(180, satkerRows.length * 30 + 90) + 'px';
     drawChart('chartSatker', 'bar', {
-        labels: satkerLabels,
+        labels: satkerRows.map(r => abbreviateSatker(r[0])),
         datasets: [
-            {
-                label: 'Laki-laki',
-                data: satkerLData,
-                backgroundColor: '#123d6e',
-                stack: 'Satker'
-            },
-            {
-                label: 'Perempuan',
-                data: satkerPData,
-                backgroundColor: '#c99a2e',
-                stack: 'Satker'
-            }
+            { label: 'Laki-laki', data: satkerRows.map(r => r[1].L), backgroundColor: COLOR_L, datalabels: { color: TEXT_DARK } },
+            { label: 'Perempuan', data: satkerRows.map(r => r[1].P), backgroundColor: COLOR_P, datalabels: { color: TEXT_DARK } }
         ]
     }, {
         indexAxis: 'y',
-        plugins: {
-            datalabels: {
-                color: '#ffffff',
-                font: { weight: 'bold', size: 10 },
-                anchor: 'center',
-                align: 'center',
-                clamp: true,
-                formatter: value => value > 0 ? value.toLocaleString('id-ID') : ''
-            },
-            tooltip: {
-                callbacks: {
-                    title: items => items[0].label,
-                    afterBody: items => {
-                        const idx = items[0].dataIndex;
-                        const original = sortedSatkers[idx];
-                        return original ? `Total Pegawai: ${original[1].total}` : '';
-                    }
-                }
-            }
-        },
+        datalabelsPosition: 'center',
         scales: {
-            x: {
-                stacked: true,
-                beginAtZero: true,
-                ticks: { precision: 0 }
-            },
-            y: {
-                stacked: true,
-                ticks: {
-                    autoSkip: false,
-                    align: 'start',
-                    crossAlign: 'near',
-                    padding: 8,
-                    font: { size: 11 }
-                },
-                grid: { display: false }
-            }
-        }
+            x: { stacked: true },
+            y: { stacked: true, ticks: { autoSkip: false, crossAlign: 'far', padding: 6 } }
+        },
+        plugins: { legend: { display: true, position: 'bottom' }, totalLabel: { totals: satkerRows.map(r => r[1].L + r[1].P) } }
     });
 }
 
-// Plugin khusus untuk badge TOTAL di tengah doughnut.
-// chartArea dipakai, bukan ukuran canvas penuh, karena legend berada di bawah chart.
-const doughnutCenterTotalPlugin = {
-    id: 'doughnutCenterTotal',
-    afterDraw(chart, args, pluginOptions) {
-        if (!chart || chart.config.type !== 'doughnut') return;
+// Ubah nama satker kapital ("KEJAKSAAN NEGERI BANDA ACEH") menjadi huruf kapital di awal kata
+function prettySatker(name) {
+    return (name || '').toString().trim().replace(/\s+/g, ' ').toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bDi\b/g, 'di');
+}
 
-        const { ctx, chartArea } = chart;
-        if (!chartArea || !chartArea.width || !chartArea.height) return;
+// Singkat nama satker agar tidak terpotong: Cabang Kejaksaan Negeri -> CKN, Kejaksaan Tinggi -> KT, Kejaksaan Negeri -> KN
+function abbreviateSatker(name) {
+    return prettySatker(name)
+        .replace(/^Cabang Kejaksaan Negeri\b/, 'CKN')
+        .replace(/^Kejaksaan Tinggi\b/, 'KT')
+        .replace(/^Kejaksaan Negeri\b/, 'KN');
+}
 
-        const dataset = chart.data.datasets && chart.data.datasets[0];
-        const values = dataset && Array.isArray(dataset.data) ? dataset.data : [];
-        const total = values.reduce((sum, value) => sum + (Number(value) || 0), 0);
-        if (!total) return;
-
-        // Titik pusat aktual cincin doughnut (bukan pusat canvas yang masih mencakup legend).
-        const cx = (chartArea.left + chartArea.right) / 2;
-        const cy = (chartArea.top + chartArea.bottom) / 2;
-
-        // Sedikit lebih besar agar jelas, namun tetap proporsional terhadap chart.
-        const radius = Math.min(39, Math.max(32, Math.min(chartArea.width, chartArea.height) * 0.12));
-
+// Plugin: lingkaran kecil berisi angka total di tengah doughnut
+const centerTextPlugin = {
+    id: 'centerText',
+    afterDraw(chart) {
+        const opts = chart.options.plugins && chart.options.plugins.centerText;
+        if (!opts || opts.text === undefined) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || !meta.data[0]) return;
+        const arc = meta.data[0];
+        const cx = arc.x, cy = arc.y;
+        const r = Math.max(14, arc.innerRadius * 0.78);
+        const ctx = chart.ctx;
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#123d6e';
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0a2540';
         ctx.stroke();
-
+        ctx.fillStyle = '#0a2540';
+        ctx.font = 'bold ' + Math.max(12, Math.round(r * 0.55)) + 'px Segoe UI, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#123d6e';
-        ctx.font = '800 17px Arial, sans-serif';
-        ctx.fillText(total.toLocaleString('id-ID'), cx, cy - 5);
-
-        ctx.fillStyle = '#667085';
-        ctx.font = '700 8px Arial, sans-serif';
-        ctx.fillText('TOTAL', cx, cy + 12);
+        ctx.fillText(String(opts.text), cx, cy);
         ctx.restore();
     }
 };
 
-if (typeof Chart !== 'undefined') {
-    Chart.register(doughnutCenterTotalPlugin);
-}
+// Plugin: label "Jaksa"/"TU" di atas tiap bar bertumpuk pada chart golongan
+const stackLabelPlugin = {
+    id: 'stackLabel',
+    afterDatasetsDraw(chart) {
+        const opts = chart.options.plugins && chart.options.plugins.stackLabel;
+        if (!opts || !opts.pairs) return;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.fillStyle = '#0a2540';
+        ctx.font = 'bold 10px Segoe UI, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        opts.pairs.forEach((pair, pi) => {
+            const metaTop = chart.getDatasetMeta(pair[pair.length - 1]);
+            const metaBase = chart.getDatasetMeta(pair[0]);
+            if (!metaTop || !metaTop.data) return;
+            metaTop.data.forEach((bar, i) => {
+                const v = (chart.data.datasets[pair[0]].data[i] || 0) + (chart.data.datasets[pair[1]].data[i] || 0);
+                if (v > 0) ctx.fillText(opts.labels[pi], bar.x, Math.min(bar.y, metaBase.data[i].y) - 3);
+            });
+        });
+        ctx.restore();
+    }
+};
+
+// Plugin: total jumlah pegawai di ujung kanan bar horizontal bertumpuk
+const totalLabelPlugin = {
+    id: 'totalLabel',
+    afterDatasetsDraw(chart) {
+        const opts = chart.options.plugins && chart.options.plugins.totalLabel;
+        if (!opts || !opts.totals) return;
+        const meta = chart.getDatasetMeta(chart.data.datasets.length - 1);
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.fillStyle = '#0a2540';
+        ctx.font = 'bold 11px Segoe UI, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((bar, i) => ctx.fillText('= ' + opts.totals[i].toLocaleString('id-ID'), bar.x + 6, bar.y));
+        ctx.restore();
+    }
+};
+
 if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
-    Chart.register(ChartDataLabels);
+    Chart.register(ChartDataLabels, centerTextPlugin, stackLabelPlugin, totalLabelPlugin);
 }
 
 function drawChart(canvasId, type, data, extraOptions) {
-    const ctx = document.getElementById(canvasId);
+    let ctx = document.getElementById(canvasId);
     if (!ctx) return;
-
-    const isCircular = type === 'doughnut' || type === 'pie';
+    extraOptions = extraOptions || {};
+    let isCircular = (type === 'doughnut' || type === 'pie');
+    let centered = isCircular || extraOptions.datalabelsPosition === 'center';
     if (dashboardCharts[canvasId]) dashboardCharts[canvasId].destroy();
 
-    const isStacked = !!(
-        extraOptions &&
-        extraOptions.indexAxis === 'y' &&
-        data.datasets &&
-        data.datasets.some(ds => ds.stack)
-    );
-
-    const defaultOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: { display: true, position: 'bottom' },
-            datalabels: {
-                color: isCircular ? '#fff' : '#1b2733',
-                font: { weight: 'bold', size: 10 },
-                anchor: isCircular ? 'center' : (isStacked ? 'center' : 'end'),
-                align: isCircular ? 'center' : (isStacked ? 'center' : 'right'),
-                formatter: value => value > 0 ? value : ''
-            }
-        },
-        scales: isCircular ? {} : {
-            x: {
-                stacked: isStacked,
-                beginAtZero: true,
-                ticks: { precision: 0 }
-            },
-            y: {
-                stacked: isStacked,
-                beginAtZero: true,
-                ticks: { precision: 0 }
-            }
+    let defaultPlugins = {
+        legend: { display: isCircular, position: 'bottom' },
+        datalabels: {
+            color: '#1b2733',
+            font: { weight: 'bold', size: 11 },
+            anchor: centered ? 'center' : 'end',
+            align: centered ? 'center' : (extraOptions.indexAxis === 'y' ? 'right' : 'top'),
+            formatter: (value) => value > 0 ? value.toLocaleString('id-ID') : ''
         }
     };
-
-    const options = {
-        ...defaultOptions,
-        ...(extraOptions || {}),
-        plugins: {
-            ...defaultOptions.plugins,
-            ...((extraOptions && extraOptions.plugins) || {})
-        }
+    let defaultScales = isCircular ? {} : {
+        x: { beginAtZero: true, ticks: { precision: 0 } },
+        y: { beginAtZero: true, ticks: { precision: 0 } }
     };
 
-    if (!isCircular && extraOptions && extraOptions.scales) {
-        options.scales = {
-            ...defaultOptions.scales,
-            ...extraOptions.scales
-        };
-    }
+    // Gabungkan opsi per bagian (plugins & scales) supaya default tidak hilang
+    let { datalabelsPosition, plugins: extraPlugins, scales: extraScales, ...restOptions } = extraOptions;
+    let scales = {};
+    Object.keys(defaultScales).forEach(k => { scales[k] = Object.assign({}, defaultScales[k]); });
+    Object.keys(extraScales || {}).forEach(k => {
+        let merged = Object.assign({}, scales[k] || {}, extraScales[k]);
+        if (scales[k] && scales[k].ticks && extraScales[k].ticks) merged.ticks = Object.assign({}, scales[k].ticks, extraScales[k].ticks);
+        scales[k] = merged;
+    });
 
     dashboardCharts[canvasId] = new Chart(ctx, {
-        type,
-        data,
-        options
+        type: type,
+        data: data,
+        options: Object.assign({
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: Object.assign({}, defaultPlugins, extraPlugins || {}),
+            scales: scales
+        }, restOptions)
     });
 }
 
-// realUpdateTime (opsional): waktu edit ASLI spreadsheet, kalau sumbernya Apps Script
-// (dikirim dalam JSON yang sama dengan datanya, jadi selalu sinkron).
-function processWorkbook(wb, source, realUpdateTime) {
+function processWorkbook(wb, source) {
     let rawData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
 
     pegawai = rawData.map(row => {
@@ -2212,26 +2198,14 @@ function processWorkbook(wb, source, realUpdateTime) {
     if (!allHeaders.includes('NIP')) allHeaders.unshift('NIP');
     if (!allHeaders.includes('NRP')) allHeaders.unshift('NRP');
 
+    // SIMPAN DATA PEGAWAI
     localStorage.setItem('pegawaiData', JSON.stringify(pegawai));
 
-    if (realUpdateTime) {
-        // Sumbernya Apps Script dan menyertakan waktu edit asli spreadsheet —
-        // pakai itu sebagai "Data terakhir diproses" di header, bukan waktu browser.
-        sheetLastUpdated = realUpdateTime;
-        localStorage.setItem('sheetLastUpdated', sheetLastUpdated);
-        lastProcessDate = realUpdateTime + " — sumber: " + source;
-        localStorage.setItem('lastProcessDate', lastProcessDate);
-    } else {
-        // Tidak ada info waktu edit asli (upload manual / link CSV biasa) —
-        // pakai waktu browser memproses data sebagai fallback.
-        sheetLastUpdated = "";
-        localStorage.removeItem('sheetLastUpdated');
-        lastProcessDate = new Date().toLocaleString('id-ID', {
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-            hour: '2-digit', minute: '2-digit'
-        }) + (source ? " — sumber: " + source : "");
-        localStorage.setItem('lastProcessDate', lastProcessDate);
-    }
+    // SIMPAN TANGGAL PROSES (Hanya terjadi saat data dimuat)
+    lastProcessDate = new Date().toLocaleString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    }) + (source ? " — sumber: " + source : "");
+    localStorage.setItem('lastProcessDate', lastProcessDate);
 
     generateListOrder();
     generateTableSelectors();
@@ -2250,11 +2224,7 @@ document.getElementById('fileInput').onchange = function(e) {
     reader.readAsArrayBuffer(this.files[0]);
 };
 
-// Mendeteksi apakah link yang diisi admin adalah Web App Apps Script (bukan link Sheets biasa).
-function isAppsScriptUrl(url) {
-    return /^https:\/\/script\.google\.com\/macros\/s\//.test((url || "").trim());
-}
-
+// === SUMBER DATA OTOMATIS: GOOGLE SHEETS ===
 let gsheetCsvUrl = "";
 
 function setGSheetStatus(msg, color) {
@@ -2262,13 +2232,21 @@ function setGSheetStatus(msg, color) {
     if (el) { el.textContent = msg; el.style.color = color || '#555'; }
 }
 
+// Menerima link Google Sheets biasa (link Share/edit) dan mengubahnya menjadi
+// link ekspor CSV otomatis, supaya admin tidak perlu tahu format link publish-to-web.
 function normalizeGSheetCsvUrl(url) {
     try {
+        // Link "publish to web" (format /spreadsheets/d/e/xxx/pub...) sudah siap pakai, jangan diubah.
         if (/\/spreadsheets\/d\/e\//.test(url)) return url;
+
         let m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-        if (!m) return url;
+        if (!m) return url; // format tidak dikenali (mungkin sudah berupa link CSV), pakai apa adanya
         let id = m[1];
         let gidMatch = url.match(/[#&?]gid=(\d+)/);
+        // Hanya sertakan &gid=... jika memang ada di link asli. Jika tidak ada,
+        // biarkan Google memilih sheet/tab default secara otomatis -- memaksa gid=0
+        // bisa menyebabkan HTTP 400 kalau tab pertama pada spreadsheet tersebut
+        // ternyata bukan ber-gid 0 (mis. karena sheet default pernah dihapus/diganti).
         let csvUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`;
         if (gidMatch) csvUrl += `&gid=${gidMatch[1]}`;
         return csvUrl;
@@ -2277,62 +2255,12 @@ function normalizeGSheetCsvUrl(url) {
     }
 }
 
-// Memuat data + waktu edit ASLI spreadsheet lewat Web App Apps Script (endpoint doGet
-// yang mengembalikan JSON: { lastUpdated, data }). Satu request, langsung sinkron.
-function loadFromAppsScript(url, manual) {
-    fetch(url)
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status + '. Cek kembali link deployment Apps Script.');
-            return res.json();
-        })
-        .then(json => {
-            if (!json || !Array.isArray(json.data)) {
-                throw new Error('Format respons Apps Script tidak dikenali (field "data" tidak ditemukan).');
-            }
-            let ws = XLSX.utils.aoa_to_sheet(json.data);
-            let wb = { SheetNames: ['Sheet1'], Sheets: { Sheet1: ws } };
-
-            let realUpdateTime = json.lastUpdated
-                ? new Date(json.lastUpdated).toLocaleString('id-ID', {
-                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                  })
-                : "";
-
-            processWorkbook(wb, "Google Sheets (Apps Script)", realUpdateTime);
-
-            setGSheetStatus(
-                '✅ Data berhasil dimuat.' +
-                (realUpdateTime ? ' Update terakhir spreadsheet: ' + realUpdateTime : ''),
-                '#217346'
-            );
-            if (manual) {
-                alert(
-                    realUpdateTime
-                        ? 'Data berhasil dimuat dari Google Sheets!\n\nUpdate terakhir spreadsheet: ' + realUpdateTime
-                        : 'Data berhasil dimuat dari Google Sheets, tetapi waktu edit asli belum tersedia.'
-                );
-            }
-        })
-        .catch(err => {
-            let msg = err.message || 'Tidak diketahui';
-            if (/Failed to fetch/i.test(msg)) msg = 'Gagal terhubung (kemungkinan CORS/jaringan, atau deployment belum diset "Anyone").';
-            setGSheetStatus('⚠️ Gagal memuat dari Apps Script (' + msg + '). Menampilkan data tersimpan terakhir.', '#c00');
-        });
-}
-
 function loadFromGSheet(manual) {
     if (!gsheetCsvUrl) {
         if (manual) alert('Link Google Sheets belum diisi.');
         return;
     }
     setGSheetStatus('⏳ Memuat data dari Google Sheets...', '#555');
-
-    // Jika sumbernya Web App Apps Script, pakai jalur JSON (data + waktu edit asli sekaligus).
-    if (isAppsScriptUrl(gsheetCsvUrl)) {
-        loadFromAppsScript(gsheetCsvUrl, manual);
-        return;
-    }
-
     let csvUrl = normalizeGSheetCsvUrl(gsheetCsvUrl);
 
     fetch(csvUrl)
@@ -2351,8 +2279,7 @@ function loadFromGSheet(manual) {
                 throw new Error('Sheet belum bisa diakses publik. Cek pengaturan Share → "Anyone with the link".');
             }
             let wb = XLSX.read(csvText, { type: 'string' });
-            // Link CSV biasa tidak membawa metadata waktu edit asli.
-            processWorkbook(wb, "Google Sheets (CSV)");
+            processWorkbook(wb, "Google Sheets");
             setGSheetStatus('✅ Data berhasil dimuat dari Google Sheets. ' + lastProcessDate, '#217346');
             if (manual) alert('Data berhasil dimuat dari Google Sheets!');
         })
@@ -2381,6 +2308,7 @@ function clearGSheetSource() {
 }
 
 window.onload = () => {
+    // Muat pengaturan link Google Sheets (jika ada)
     gsheetCsvUrl = localStorage.getItem('gsheetCsvUrl') || DEFAULT_GSHEET_URL;
     let gsheetInput = document.getElementById('gsheetUrlInput');
     if (gsheetInput) gsheetInput.value = gsheetCsvUrl;
@@ -2391,10 +2319,10 @@ window.onload = () => {
         allHeaders = [...new Set(pegawai.flatMap(Object.keys))].sort();
         if (!allHeaders.includes('NIP')) allHeaders.unshift('NIP');
         if (!allHeaders.includes('NRP')) allHeaders.unshift('NRP');
-
+        
+        // MENGAMBIL TANGGAL DARI STORAGE (Bukan membuat tanggal baru)
         lastProcessDate = localStorage.getItem('lastProcessDate') || "";
-        sheetLastUpdated = localStorage.getItem('sheetLastUpdated') || "";
-
+        
         generateListOrder();
         generateTableSelectors();
         loadColumnSettings();
@@ -2403,8 +2331,8 @@ window.onload = () => {
     updateHeaderDate();
     showSection('dashboard');
 
-    // Selalu muat ulang dari sumber otomatis saat aplikasi dibuka, supaya data
-    // dan waktu edit asli selalu sinkron dan terbaru.
+    // Jika link Google Sheets tersimpan, muat ulang data terbaru di latar belakang
+    // (data lama dari cache tetap tampil dulu supaya aplikasi langsung bisa dipakai)
     if (gsheetCsvUrl) {
         loadFromGSheet(false);
     }
