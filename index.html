@@ -259,6 +259,8 @@
                     <input type="text" id="searchInput" placeholder="Cari Nama atau NIP..." style="width: 100%; max-width:420px; padding: 10px;">
                     <div class="dropdown" id="dropdown"></div><br><br>
                     <button onclick="addSelectedPegawai()">+ Tambahkan Ke Daftar</button>
+                    <button class="btn-pdf" onclick="clearSelectedPegawai()">🗑 Bersihkan Daftar</button>
+                    <span id="selectedCount" style="margin-left:10px; font-size:0.88em; color:var(--text-muted);"></span>
                 </div>
 
                 <div class="container">
@@ -266,6 +268,7 @@
                         <button onclick="showMode('list')">📋 Mode Daftar</button>
                         <button onclick="showMode('table')">🗂️ Mode Tabel</button>
                         <label><input type="checkbox" id="boldNamaToggle" onchange="refreshView()"> <b>Bold Nama</b></label>
+                        <label title="Urut dari Eselon tertinggi (II/a) ke terendah (V/a), lalu golongan tertinggi (IV/d) ke terendah (I/a)"><input type="checkbox" id="sortEselonToggle" onchange="onSortToggleChange()"> <b>Urutkan Eselon &amp; Golongan</b></label>
                     </div>
                 </div>
 
@@ -274,9 +277,9 @@
                     <div class="collapse-content" id="listSettings"><div class="tmt-note info-box" style="font-size:0.82em;"></div><div id="listOrder" class="draggable-list"></div></div>
                     <div id="listView"></div>
                     <div class="download-buttons">
-                        <button class="btn-word" onclick="downloadWordFromTables('#listExportTable', 'Daftar_Pegawai_Mode_Daftar', 'Daftar Pegawai')">⬇ Word</button>
+                        <button class="btn-word" onclick="downloadWordFromList('Daftar_Pegawai_Mode_Daftar', 'Daftar Pegawai')">⬇ Word</button>
                         <button class="btn-excel" onclick="downloadExcelFromTables('#listExportTable', 'Daftar_Pegawai_Mode_Daftar')">⬇ Excel</button>
-                        <button class="btn-pdf" onclick="downloadPDFFromTables('#listExportTable', 'Daftar_Pegawai_Mode_Daftar', 'Daftar Pegawai')">⬇ PDF</button>
+                        <button class="btn-pdf" onclick="downloadPDFFromList('Daftar_Pegawai_Mode_Daftar', 'Daftar Pegawai')">⬇ PDF</button>
                     </div>
                     <table id="listExportTable" style="display:none"><thead><tr id="listExportHeader"></tr></thead><tbody id="listExportBody"></tbody></table>
                 </div>
@@ -536,7 +539,88 @@ function showMode(m) {
     refreshView();
 }
 
-function refreshView() { renderList(); renderTable(); }
+function refreshView() { renderList(); renderTable(); updateSelectedCount(); }
+
+// === DAFTAR TERPILIH: SIMPAN DI BROWSER ===
+const SELECTED_KEY = 'selectedPegawaiList';
+const SORT_PREF_KEY = 'sortEselonGolongan';
+
+function pegawaiKey(p) {
+    if (!p) return '';
+    let v = p.NIP || p.NRP || p[findKey(['Nama'])] || '';
+    return v.toString().trim();
+}
+
+function saveSelectedPegawai() {
+    try { localStorage.setItem(SELECTED_KEY, JSON.stringify(selectedPegawai)); } catch (e) { /* penyimpanan penuh/dinonaktifkan: abaikan */ }
+}
+
+// Samakan daftar tersimpan dengan data terbaru (mis. jabatan berubah di Google Sheets).
+// Pegawai yang tidak ada lagi di data tetap dipertahankan memakai data yang tersimpan.
+function syncSelectedWithData() {
+    if (!pegawai.length || !selectedPegawai.length) return;
+    let map = new Map(pegawai.map(x => [pegawaiKey(x), x]));
+    selectedPegawai = selectedPegawai.map(sp => map.get(pegawaiKey(sp)) || sp);
+    saveSelectedPegawai();
+}
+
+function loadSelectedPegawai() {
+    try {
+        let raw = localStorage.getItem(SELECTED_KEY);
+        let arr = raw ? JSON.parse(raw) : [];
+        selectedPegawai = Array.isArray(arr) ? arr : [];
+    } catch (e) { selectedPegawai = []; }
+    syncSelectedWithData();
+    try {
+        let t = document.getElementById('sortEselonToggle');
+        if (t) t.checked = localStorage.getItem(SORT_PREF_KEY) === '1';
+    } catch (e) { /* abaikan */ }
+}
+
+function clearSelectedPegawai() {
+    if (!selectedPegawai.length) return;
+    if (!confirm('Hapus semua ' + selectedPegawai.length + ' nama dari daftar?')) return;
+    selectedPegawai = [];
+    saveSelectedPegawai();
+    refreshView();
+}
+
+function updateSelectedCount() {
+    let el = document.getElementById('selectedCount');
+    if (el) el.textContent = selectedPegawai.length ? ('Jumlah dalam daftar: ' + selectedPegawai.length + ' pegawai') : '';
+}
+
+function onSortToggleChange() {
+    try { localStorage.setItem(SORT_PREF_KEY, document.getElementById('sortEselonToggle').checked ? '1' : '0'); } catch (e) {}
+    refreshView();
+}
+
+// === PENGURUTAN: ESELON (II/a tertinggi ... V/a terendah), LALU GOLONGAN (IV/d tertinggi ... I/a terendah) ===
+function eselonSortKey(raw) {
+    let m = (raw || '').toString().match(/^\s*(II|III|IV|V)\s*\/\s*([a-e])/i);
+    if (!m) return 999;                       // tanpa eselon -> paling bawah
+    let level = { II: 2, III: 3, IV: 4, V: 5 }[m[1].toUpperCase()];
+    return level * 10 + (m[2].toLowerCase().charCodeAt(0) - 97);
+}
+
+function golonganSortKey(raw) {
+    let m = extractGolongan(raw).match(/^(I|II|III|IV)\/([a-e])$/i);
+    if (!m) return -1;                        // golongan tak terbaca -> paling bawah
+    let level = { I: 1, II: 2, III: 3, IV: 4 }[m[1].toUpperCase()];
+    return level * 10 + (m[2].toLowerCase().charCodeAt(0) - 97);
+}
+
+// Daftar yang ditampilkan/diekspor: urutan tambah, atau terurut jika checkbox aktif
+function getDisplayList() {
+    let t = document.getElementById('sortEselonToggle');
+    if (!t || !t.checked) return selectedPegawai;
+    let hEse = findKey(['Eselon']);
+    let hGol = findKey(['Gol/Pangkat', 'Golongan', 'Pangkat']);
+    return selectedPegawai
+        .map((p, idx) => ({ p, idx, e: eselonSortKey(p[hEse]), g: golonganSortKey(p[hGol]) }))
+        .sort((a, b) => a.e - b.e || b.g - a.g || a.idx - b.idx)   // stabil: urutan tambah jadi pembeda terakhir
+        .map(x => x.p);
+}
 
 // === SEARCH & ADD ===
 document.getElementById('searchInput').oninput = function() {
@@ -571,11 +655,16 @@ function addSelectedPegawai() {
     if(!raw) return;
     let p = JSON.parse(raw);
     selectedPegawai.push(p);
+    saveSelectedPegawai();
     refreshView();
     document.getElementById('searchInput').value = '';
+    delete document.getElementById('searchInput').dataset.selected;   // cegah penambahan ganda jika tombol diklik lagi
 }
 
 // === RENDER DAFTAR & TABEL ===
+// Data baris Mode Daftar untuk ekspor Word/PDF sebagai paragraf biasa: [[{t:teks, b:tebal}, ...], ...]
+let listExportParts = [];
+
 function renderList() {
     let order = Array.from(document.querySelectorAll('#listOrder .draggable-item'))
         .filter(i => i.querySelector('input').checked).map(i => i.dataset.header);
@@ -587,8 +676,21 @@ function renderList() {
     let expBody = document.getElementById('listExportBody');
     expHead.innerHTML = '<th>No</th>' + order.map(h => `<th>${h}</th>`).join('');
     expBody.innerHTML = '';
+    listExportParts = [];
 
-    selectedPegawai.forEach((p, i) => {
+    getDisplayList().forEach((p, i) => {
+        let parts = [{ t: `${i+1}. `, b: false }];
+        order.map(h => {
+            let val = p[h] || '';
+            if(h === 'NIP') val = val ? `NIP. ${val}` : '';
+            else if(h === 'NRP') val = val ? `NRP. ${val}` : '';
+            return { val: val.toString(), b: bold && h.toLowerCase().includes('nama') };
+        }).filter(x => x.val !== '').forEach((x, k) => {
+            if (k > 0) parts.push({ t: ', ', b: false });
+            parts.push({ t: x.val, b: x.b });
+        });
+        listExportParts.push(parts);
+
         let text = order.map(h => {
             let val = p[h] || '';
             if(h === 'NIP') return val ? `NIP. ${val}` : '';
@@ -623,7 +725,7 @@ function renderTable() {
         head.innerHTML += `<th>${label}</th>`;
     });
     body.innerHTML = '';
-    selectedPegawai.forEach((p, i) => {
+    getDisplayList().forEach((p, i) => {
         let row = `<td>${i+1}</td>`;
         cols.forEach((cSet, colIdx) => {
             let cell = cSet.map(h => {
@@ -1750,6 +1852,98 @@ function downloadWordFromTables(selectorAll, filename, title) {
     document.body.removeChild(link);
 }
 
+function escHtml(t) {
+    return (t || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Word: setiap pegawai = satu paragraf biasa bernomor (bukan tabel, bukan teks tersembunyi)
+function buildListWordHtml(title) {
+    let paras = listExportParts.map(parts =>
+        '<p style="margin:0 0 6pt 0; text-indent:-18pt; padding-left:18pt; text-align:justify;">' +
+        parts.map(pt => pt.b ? `<strong>${escHtml(pt.t)}</strong>` : escHtml(pt.t)).join('') + '</p>'
+    ).join('\n');
+    return `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset="utf-8"><title>${escHtml(title)}</title>
+<style>
+    body { font-family: Arial, sans-serif; font-size: 11pt; }
+    p { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.3; }
+    h3 { font-family: Arial, sans-serif; font-size: 13pt; }
+</style>
+</head><body><h3>${escHtml(title)}</h3>
+${paras}
+</body></html>`;
+}
+
+function downloadWordFromList(filename, title) {
+    if (!listExportParts.length) { alert('Tidak ada data untuk diunduh.'); return; }
+    let blob = new Blob(['\ufeff', buildListWordHtml(title)], { type: 'application/msword' });
+    let link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename + '.doc';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// PDF: teks mengalir sebagai paragraf bernomor (nomor menggantung), nama tebal jika "Bold Nama" aktif
+function drawListPdf(doc, title) {
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    const ml = 18, mr = 18, mt = 20, mb = 18, lh = 5.4, maxX = W - mr;
+    let y = mt;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text(title || 'Daftar Pegawai', ml, y);
+    y += 10;
+    doc.setFontSize(10.5);
+
+    listExportParts.forEach(parts => {
+        // Nomor di margin kiri; isi teks mengalir di sebelah kanannya (nomor menggantung)
+        doc.setFont('helvetica', 'normal');
+        const numText = parts[0].t.trim();
+        const x0 = ml + doc.getTextWidth(parts[0].t);
+
+        // 1) Pecah menjadi kata/spasi bergaya, lalu susun per baris berdasarkan lebar
+        const tokens = [];
+        parts.slice(1).forEach(pt => pt.t.split(/(\s+)/).filter(w => w !== '').forEach(w => tokens.push({ t: w, b: pt.b, sp: /^\s+$/.test(w) })));
+        const lines = [[]];
+        let x = x0;
+        tokens.forEach(tk => {
+            doc.setFont('helvetica', tk.b ? 'bold' : 'normal');
+            const wd = doc.getTextWidth(tk.t);
+            let line = lines[lines.length - 1];
+            if (tk.sp) { if (line.length) { line.push(tk); x += wd; } return; }
+            if (x + wd > maxX && line.some(t => !t.sp)) {
+                while (line.length && line[line.length - 1].sp) line.pop();   // buang spasi di ujung baris
+                line = []; lines.push(line); x = x0;
+            }
+            line.push(tk); x += wd;
+        });
+
+        // 2) Gambar tiap baris sebagai rangkaian teks utuh (satu run per gaya) agar spasi dikelola pembaca PDF
+        lines.forEach((line, li) => {
+            if (y > H - mb) { doc.addPage(); y = mt; }
+            if (li === 0) { doc.setFont('helvetica', 'normal'); doc.text(numText, ml, y); }
+            let cx = x0, i = 0;
+            while (i < line.length) {
+                const b = line[i].b; let run = '';
+                while (i < line.length && (line[i].b === b || line[i].sp)) { run += line[i].t; i++; }
+                doc.setFont('helvetica', b ? 'bold' : 'normal');
+                doc.text(run, cx, y);
+                cx += doc.getTextWidth(run);
+            }
+            y += lh;
+        });
+        y += 1.6;
+    });
+}
+
+function downloadPDFFromList(filename, title) {
+    if (!listExportParts.length) { alert('Tidak ada data untuk diunduh.'); return; }
+    const { jsPDF } = window.jspdf;
+    let doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    drawListPdf(doc, title);
+    doc.save(filename + '.pdf');
+}
+
 function downloadExcelFromTables(selectorAll, filename) {
     let tables = document.querySelectorAll(selectorAll);
     if (!tables.length) { alert('Tidak ada data untuk diunduh.'); return; }
@@ -2210,6 +2404,8 @@ function processWorkbook(wb, source) {
     generateListOrder();
     generateTableSelectors();
     loadColumnSettings();
+    syncSelectedWithData();
+    refreshView();
     updateHeaderDate();
     renderDashboard();
 }
@@ -2327,6 +2523,7 @@ window.onload = () => {
         generateTableSelectors();
         loadColumnSettings();
     }
+    loadSelectedPegawai();
     showMode('list');
     updateHeaderDate();
     showSection('dashboard');
